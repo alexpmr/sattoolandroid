@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original icon: a satellite crossing an elevation arc, drawn for this app. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- horizon arc -->
+    <path
+        android:pathData="M28,72 A26,26 0 0,1 80,72"
+        android:strokeColor="#FFB547"
+        android:strokeWidth="3"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M24,72 L84,72"
+        android:strokeColor="#5EC8FF"
+        android:strokeWidth="3" />
+    <!-- satellite body -->
+    <path
+        android:fillColor="#E8EEF8"
+        android:pathData="M51,40 h8 v8 h-8 z" />
+    <!-- solar panels -->
+    <path
+        android:fillColor="#5EC8FF"
+        android:pathData="M38,41 h11 v6 h-11 z M61,41 h11 v6 h-11 z" />
+    <!-- beam -->
+    <path
+        android:pathData="M55,48 L55,60"
+        android:strokeColor="#FFB547"
+        android:strokeWidth="2" />
+</vector>

@@ -1,0 +1,45 @@
+package com.pt2vhf.sattool
+
+import android.app.Application
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import com.pt2vhf.sattool.alarm.RefreshWorker
+import com.pt2vhf.sattool.data.QsoLog
+import com.pt2vhf.sattool.data.SatRepository
+import com.pt2vhf.sattool.data.SettingsStore
+import org.osmdroid.config.Configuration
+
+class AppContainer(context: Context) {
+    val settings = SettingsStore(context)
+    val repository = SatRepository(context, settings)
+    val qsoLog = QsoLog(context)
+}
+
+class SatToolApp : Application() {
+    lateinit var container: AppContainer
+        private set
+
+    override fun onCreate() {
+        super.onCreate()
+        container = AppContainer(this)
+        Configuration.getInstance().userAgentValue = packageName
+        Configuration.getInstance().osmdroidBasePath = cacheDir
+        Configuration.getInstance().osmdroidTileCache = java.io.File(cacheDir, "tiles")
+        createChannels()
+        RefreshWorker.schedulePeriodic(this)
+    }
+
+    private fun createChannels() {
+        val nm = getSystemService(NotificationManager::class.java)
+        val ch = NotificationChannel(CHANNEL_PASSES, getString(R.string.channel_passes), NotificationManager.IMPORTANCE_HIGH)
+        ch.description = getString(R.string.channel_passes_desc)
+        nm.createNotificationChannel(ch)
+    }
+
+    companion object {
+        const val CHANNEL_PASSES = "passes"
+    }
+}
+
+val Context.container: AppContainer get() = (applicationContext as SatToolApp).container
