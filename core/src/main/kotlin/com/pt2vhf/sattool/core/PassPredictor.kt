@@ -20,6 +20,22 @@ data class Pass(
     val track: List<PassPoint>,
 ) {
     val durationMillis: Long get() = losMillis - aosMillis
+
+    /**
+     * Pass quality, 1 to 5 stars, driven by maximum elevation (which sets range, signal strength and
+     * time above obstacles), with half a star more for long passes.
+     */
+    val stars: Int get() {
+        var s = when {
+            maxElevationDeg >= 60 -> 5.0
+            maxElevationDeg >= 40 -> 4.0
+            maxElevationDeg >= 25 -> 3.0
+            maxElevationDeg >= 12 -> 2.0
+            else -> 1.0
+        }
+        if (durationMillis >= 9 * 60_000L) s += 0.5
+        return s.toInt().coerceIn(1, 5)
+    }
 }
 
 /**

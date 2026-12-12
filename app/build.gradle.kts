@@ -13,8 +13,8 @@ android {
         applicationId = "com.pt2vhf.sattool"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
     }
 
     // Release signing key comes from CI secrets (see README); without them, release falls back to the debug key.

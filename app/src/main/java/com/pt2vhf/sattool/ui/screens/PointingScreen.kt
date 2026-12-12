@@ -180,7 +180,11 @@ fun PointingScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit) {
                     )
                 }
             }
-            if (transmitters.isNotEmpty()) FrequencyPanel(transmitters, pos?.rangeRateKmS ?: 0.0, maxItems = 3)
+            if (transmitters.isNotEmpty()) {
+                ModeSelector(transmitters, settings.selectedTx[norad], pos?.rangeRateKmS ?: 0.0, onSelect = { t ->
+                    vm.updateSettings { it.copy(selectedTx = it.selectedTx + (norad to t.uuid)) }
+                })
+            }
             Panel {
                 Steering(dAz, dEl, onTarget, enabled = curAz != null)
                 val hint = when {

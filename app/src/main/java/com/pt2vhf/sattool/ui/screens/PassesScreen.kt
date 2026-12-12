@@ -29,6 +29,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -115,6 +117,7 @@ private fun NextPassHero(p: Pass, now: Long, onClick: () -> Unit) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Text("${Fmt.shortTime(p.aosMillis)} → ${Fmt.shortTime(p.losMillis)}", fontFamily = Mono)
             Text("${stringResource(R.string.max_el)} ${Fmt.roundDeg(p.maxElevationDeg)}", fontFamily = Mono, color = Sky)
+            Stars(p.stars)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("${Fmt.compass(p.aosAzimuthDeg)} → ${Fmt.compass(p.maxElevationAzimuthDeg)} → ${Fmt.compass(p.losAzimuthDeg)}", color = TextDim)
@@ -138,7 +141,10 @@ private fun PassRow(p: Pass, now: Long, onClick: () -> Unit) {
                     (if (day.isNotEmpty()) "$day  " else "") + "${Fmt.shortTime(p.aosMillis)}–${Fmt.shortTime(p.losMillis)} · ${Fmt.duration(p.durationMillis)}",
                     color = TextDim, fontFamily = Mono, fontSize = 13.sp,
                 )
-                Text("${Fmt.compass(p.aosAzimuthDeg)} → ${Fmt.compass(p.losAzimuthDeg)}", color = TextDim, fontSize = 13.sp)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("${Fmt.compass(p.aosAzimuthDeg)} → ${Fmt.compass(p.losAzimuthDeg)}", color = TextDim, fontSize = 13.sp)
+                    Stars(p.stars)
+                }
             }
             Spacer(Modifier.width(8.dp))
             Column(horizontalAlignment = Alignment.End) {
@@ -156,4 +162,15 @@ fun elColor(el: Double) = when {
     el >= 45 -> Signal
     el >= 20 -> Sky
     else -> TextDim
+}
+
+/** 1–5 star pass quality. */
+@Composable
+fun Stars(n: Int) {
+    Text(
+        "★".repeat(n) + "☆".repeat(5 - n),
+        color = Amber,
+        fontSize = 14.sp,
+        modifier = Modifier.semantics { contentDescription = "$n/5" },
+    )
 }

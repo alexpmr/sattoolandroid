@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,12 +34,13 @@ fun SplashScreen(onFinished: () -> Unit) {
         onFinished()
     }
     Box(Modifier.fillMaxSize().background(Night).clickable(onClick = onFinished)) {
+        // Fit: the whole artwork is always visible, letterboxed on the night-sky colour.
         Image(
             painterResource(R.drawable.splash),
             contentDescription = null,
-            contentScale = ContentScale.Crop,
-            alignment = Alignment.TopCenter,
-            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Fit,
+            alignment = Alignment.Center,
+            modifier = Modifier.fillMaxSize().systemBarsPadding().padding(bottom = 64.dp),
         )
         Text(
             WEBSITE_LABEL,

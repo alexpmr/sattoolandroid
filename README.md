@@ -9,6 +9,8 @@ Satellite tracking for radio amateurs (English UI included; the app follows the 
 - **Busca e categorias**: pesquise por nome ou número NORAD e navegue por categoria (radioamador, estações espaciais, mais brilhantes, meteorológicos, CubeSats, científicos), também como filtro na lista de passagens.
 - **Passagens**: próximas passagens dos favoritos (ou de todos os satélites) em 48 h, com contagem regressiva, elevação máxima, direção AOS → LOS e indicação de passagem **visível** a olho nu (satélite iluminado com o observador no escuro).
 - **Rastreamento ao vivo**: azimute, elevação, distância, velocidade radial, altitude, ponto subsatélite, iluminado/eclipse e gráfico polar da passagem.
+- **Modo de operação por satélite**: escolha o transmissor/modo (padrão: o mais útil para radioamador, ex. repetidora de voz da ISS); RX/TX corrigidos aparecem junto do az/el.
+- **Qualidade da passagem**: 1 a 5 estrelas, pela elevação máxima e duração.
 - **Doppler**: frequências de subida e descida corrigidas a cada segundo, a partir do banco SatNOGS DB (inclui transponders lineares e invertidos).
 - **Mapa** (OpenStreetMap): posição dos favoritos, traço no solo e área de cobertura.
 - **Apontamento de antena**: bússola + GPS + sensores; mostra quanto girar e quanto subir, com vibração ao acertar o alvo. Use a câmera traseira ou o topo do celular como referência (dá para prender o celular na gôndola da antena).

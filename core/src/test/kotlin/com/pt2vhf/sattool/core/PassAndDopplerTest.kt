@@ -21,6 +21,8 @@ class PassAndDopplerTest {
             assertTrue(p.durationMillis in 30_000L..12 * 60_000L)
             assertTrue(p.maxElevationDeg in 0.0..90.0)
             assertTrue(p.tcaMillis in p.aosMillis..p.losMillis)
+            assertTrue(p.stars in 1..5)
+            if (p.maxElevationDeg >= 60) assertEquals(5, p.stars)
             // AOS/LOS elevations close to zero
             assertEquals(0.0, tr.elevation(brasilia, p.aosMillis), 0.5)
             assertEquals(0.0, tr.elevation(brasilia, p.losMillis), 0.5)

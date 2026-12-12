@@ -120,4 +120,6 @@
     <string name="sstv_help">Modos suportados: PD50, PD90, PD120, PD160, PD180, PD240 (a ISS usa PD120/PD180), Robot 36, Martin 1/2, Scottie 1/2/DX. O modo é detectado automaticamente pelo cabeçalho VIS; se perdeu o início, use Forçar modo no começo de uma linha. As imagens ficam em Imagens/PT2VHF.</string>
     <string name="share">Compartilhar</string>
     <string name="ar_camera">Câmera AR</string>
+    <string name="operating_mode">Modo de operação</string>
+    <string name="choose_mode">Escolher modo</string>
 </resources>

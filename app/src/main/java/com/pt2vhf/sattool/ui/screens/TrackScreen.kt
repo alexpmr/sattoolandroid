@@ -41,6 +41,7 @@ import com.pt2vhf.sattool.core.PassPredictor
 import com.pt2vhf.sattool.core.SatPosition
 import com.pt2vhf.sattool.core.Tracker
 import com.pt2vhf.sattool.data.Transmitter
+import com.pt2vhf.sattool.data.selectFor
 import com.pt2vhf.sattool.ui.MainViewModel
 import com.pt2vhf.sattool.ui.components.Chip
 import com.pt2vhf.sattool.ui.components.Fmt
@@ -95,6 +96,9 @@ fun TrackScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onPoint: () -
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (pos != null) LivePanel(pos, pass, now)
+            ModeSelector(transmitters, settings.selectedTx[norad], pos?.rangeRateKmS ?: 0.0, onSelect = { t ->
+                vm.updateSettings { it.copy(selectedTx = it.selectedTx + (norad to t.uuid)) }
+            })
             FrequencyPanel(transmitters, pos?.rangeRateKmS ?: 0.0)
             Panel {
                 val track = pass?.track.orEmpty()
@@ -102,6 +106,7 @@ fun TrackScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onPoint: () -
                     PolarPlot(track, pos?.let { it.azimuthDeg to it.elevationDeg }, Modifier.fillMaxWidth(0.85f))
                 }
                 pass?.let { p ->
+                    Stars(p.stars)
                     Text(
                         "AOS ${Fmt.shortTime(p.aosMillis)} ${Fmt.compass(p.aosAzimuthDeg)} · TCA ${Fmt.roundDeg(p.maxElevationDeg)} · LOS ${Fmt.shortTime(p.losMillis)} ${Fmt.compass(p.losAzimuthDeg)}",
                         fontFamily = Mono, fontSize = 12.sp, color = TextDim,
@@ -133,7 +138,7 @@ fun TrackScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onPoint: () -
         }
     }
     if (showLog) {
-        val t = transmitters.firstOrNull()
+        val t = transmitters.selectFor(settings.selectedTx[norad])
         QsoDialog(
             satName = tle.name,
             defaultTxHz = t?.uplinkLow,

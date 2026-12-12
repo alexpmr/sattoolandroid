@@ -32,6 +32,8 @@ data class AppSettings(
     val favorites: Set<Int> = DEFAULT_FAVORITES,
     val aimAxis: AimAxis = AimAxis.CAMERA_BACK,
     val qrzApiKey: String = "",
+    /** Chosen transmitter (SatNOGS uuid) per NORAD id. */
+    val selectedTx: Map<Int, String> = emptyMap(),
 ) {
     companion object {
         /** ISS, SO-50, AO-7, RS-44, AO-27, IO-117 (GreenCube), PO-101 (Diwata-2) */
@@ -53,6 +55,7 @@ class SettingsStore(private val context: Context) {
         val favorites = stringSetPreferencesKey("favorites")
         val aimAxis = stringPreferencesKey("aim_axis")
         val qrzKey = stringPreferencesKey("qrz_key")
+        val selectedTx = stringSetPreferencesKey("selected_tx")
         val lastTleUpdate = longPreferencesKey("last_tle_update")
     }
 
@@ -76,6 +79,7 @@ class SettingsStore(private val context: Context) {
             p[K.favorites] = n.favorites.map { it.toString() }.toSet()
             p[K.aimAxis] = n.aimAxis.name
             p[K.qrzKey] = n.qrzApiKey
+            p[K.selectedTx] = n.selectedTx.map { (k, v) -> "$k=$v" }.toSet()
         }
     }
 
@@ -98,6 +102,10 @@ class SettingsStore(private val context: Context) {
             favorites = p[K.favorites]?.mapNotNull { it.toIntOrNull() }?.toSet() ?: d.favorites,
             aimAxis = p[K.aimAxis]?.let { runCatching { AimAxis.valueOf(it) }.getOrNull() } ?: d.aimAxis,
             qrzApiKey = p[K.qrzKey] ?: d.qrzApiKey,
+            selectedTx = p[K.selectedTx]?.mapNotNull {
+                val i = it.indexOf('=')
+                if (i > 0) it.substring(0, i).toIntOrNull()?.let { k -> k to it.substring(i + 1) } else null
+            }?.toMap() ?: d.selectedTx,
         )
     }
 }
