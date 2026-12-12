@@ -122,4 +122,7 @@
     <string name="ar_camera">Câmera AR</string>
     <string name="operating_mode">Modo de operação</string>
     <string name="choose_mode">Escolher modo</string>
+    <string name="track">Rastrear</string>
+    <string name="orbit">Órbita</string>
+    <string name="mode_choice_hint">O modo escolhido aqui é o que aparece junto do az/el nas telas de rastreio e apontamento.</string>
 </resources>

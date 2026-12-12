@@ -35,6 +35,7 @@ import com.pt2vhf.sattool.ui.screens.LogScreen
 import com.pt2vhf.sattool.ui.screens.MapScreen
 import com.pt2vhf.sattool.ui.screens.OnboardingScreen
 import com.pt2vhf.sattool.ui.screens.SplashScreen
+import com.pt2vhf.sattool.ui.screens.SatelliteDetailScreen
 import com.pt2vhf.sattool.ui.screens.SstvScreen
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -124,7 +125,12 @@ private fun MainNav(vm: MainViewModel, trackRequest: Int, onTrackHandled: () -> 
                     }
                 })
             }
-            composable("sats") { SatellitesScreen(vm, onOpen = { nav.navigate("track/$it") }) }
+            composable("sats") { SatellitesScreen(vm, onOpen = { nav.navigate("satinfo/$it") }) }
+            composable("satinfo/{norad}", arguments = listOf(navArgument("norad") { type = NavType.IntType })) {
+                val norad = it.arguments?.getInt("norad") ?: 0
+                SatelliteDetailScreen(vm, norad, onBack = { nav.popBackStack() }, onTrack = { nav.navigate("track/$norad") },
+                    onSstv = { nav.navigate("sstv/$norad") })
+            }
             composable("map") { MapScreen(vm, onOpen = { nav.navigate("track/$it") }) }
             composable("log") { LogScreen(vm) }
             composable("settings") { SettingsScreen(vm) }

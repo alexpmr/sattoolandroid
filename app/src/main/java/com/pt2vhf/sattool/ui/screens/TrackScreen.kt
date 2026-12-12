@@ -96,10 +96,7 @@ fun TrackScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onPoint: () -
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (pos != null) LivePanel(pos, pass, now)
-            ModeSelector(transmitters, settings.selectedTx[norad], pos?.rangeRateKmS ?: 0.0, onSelect = { t ->
-                vm.updateSettings { it.copy(selectedTx = it.selectedTx + (norad to t.uuid)) }
-            })
-            FrequencyPanel(transmitters, pos?.rangeRateKmS ?: 0.0)
+            ModeSelector(transmitters, settings.selectedTx[norad], pos?.rangeRateKmS ?: 0.0, onSelect = null)
             Panel {
                 val track = pass?.track.orEmpty()
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {

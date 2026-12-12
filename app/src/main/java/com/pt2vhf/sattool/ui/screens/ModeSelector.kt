@@ -46,7 +46,7 @@ fun ModeSelector(
     transmitters: List<Transmitter>,
     selectedUuid: String?,
     rangeRateKmS: Double,
-    onSelect: (Transmitter) -> Unit,
+    onSelect: ((Transmitter) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val sorted = remember(transmitters) { transmitters.sortedByDescending { it.amateurScore } }
@@ -54,7 +54,8 @@ fun ModeSelector(
     var open by remember { mutableStateOf(false) }
     Panel(modifier) {
         Box {
-            Row(Modifier.fillMaxWidth().clickable { open = true }, verticalAlignment = Alignment.CenterVertically) {
+            val rowMod = if (onSelect != null) Modifier.fillMaxWidth().clickable { open = true } else Modifier.fillMaxWidth()
+            Row(rowMod, verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.operating_mode).uppercase(), style = MaterialTheme.typography.labelSmall, color = TextDim)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -64,7 +65,7 @@ fun ModeSelector(
                         if (current.invert) Chip("INV", Amber)
                     }
                 }
-                Icon(Icons.Filled.ArrowDropDown, stringResource(R.string.choose_mode))
+                if (onSelect != null) Icon(Icons.Filled.ArrowDropDown, stringResource(R.string.choose_mode))
             }
             DropdownMenu(open, onDismissRequest = { open = false }) {
                 sorted.forEach { t ->
@@ -80,7 +81,7 @@ fun ModeSelector(
                             }
                         },
                         leadingIcon = { if (t.uuid == current.uuid) Icon(Icons.Filled.Check, null, tint = Signal) },
-                        onClick = { onSelect(t); open = false },
+                        onClick = { onSelect?.invoke(t); open = false },
                     )
                 }
             }

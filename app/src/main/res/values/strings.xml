@@ -123,4 +123,7 @@
     <string name="ar_camera">AR camera</string>
     <string name="operating_mode">Operating mode</string>
     <string name="choose_mode">Choose mode</string>
+    <string name="track">Track</string>
+    <string name="orbit">Orbit</string>
+    <string name="mode_choice_hint">The mode chosen here is the one shown with az/el on the tracking and pointing screens.</string>
 </resources>

@@ -181,9 +181,7 @@ fun PointingScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit) {
                 }
             }
             if (transmitters.isNotEmpty()) {
-                ModeSelector(transmitters, settings.selectedTx[norad], pos?.rangeRateKmS ?: 0.0, onSelect = { t ->
-                    vm.updateSettings { it.copy(selectedTx = it.selectedTx + (norad to t.uuid)) }
-                })
+                ModeSelector(transmitters, settings.selectedTx[norad], pos?.rangeRateKmS ?: 0.0, onSelect = null)
             }
             Panel {
                 Steering(dAz, dEl, onTarget, enabled = curAz != null)
