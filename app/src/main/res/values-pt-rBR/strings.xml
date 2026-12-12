@@ -32,7 +32,7 @@
     <string name="range_rate">Vel. radial</string>
     <string name="altitude">Altitude</string>
     <string name="subpoint">Ponto subsatélite</string>
-    <string name="frequencies_doppler">Frequências corrigidas (Doppler)</string>
+    <string name="frequencies_doppler">Frequências RX/TX em tempo real (Doppler)</string>
     <string name="no_transmitters">Sem dados de transmissores para este satélite (SatNOGS DB).</string>
     <string name="doppler_note">↓ RX: sintonize o receptor aqui. ↑ TX: transmita aqui para o satélite ouvir a frequência nominal. Atualizado a cada segundo.</string>
     <string name="callsign">Indicativo</string>
@@ -106,4 +106,18 @@
     <string name="onboarding_text">O indicativo identifica sua estação no log, nas exportações ADIF e no QRZ.com. Você pode mudá-lo depois em Ajustes.</string>
     <string name="onboarding_continue">Continuar</string>
     <string name="callsign_invalid">Informe um indicativo de radioamador válido (ex.: PY2ABC).</string>
+    <string name="cat_sstv">SSTV</string>
+    <string name="sstv_title">Recepção de SSTV</string>
+    <string name="sstv_receive">Receber SSTV</string>
+    <string name="sstv_tune_hint">Sintonize o rádio na descida (FM). O valor corrigido pelo Doppler está na tela de rastreio.</string>
+    <string name="sstv_start">Ouvir</string>
+    <string name="sstv_stop">Parar</string>
+    <string name="sstv_force_mode">Forçar modo</string>
+    <string name="sstv_idle">Parado. Toque em Ouvir e aproxime o celular do alto-falante do rádio.</string>
+    <string name="sstv_waiting">Ouvindo… aguardando o cabeçalho VIS</string>
+    <string name="sstv_receiving">Recebendo %1$s · %2$d%%</string>
+    <string name="sstv_received">Imagens recebidas</string>
+    <string name="sstv_help">Modos suportados: PD50, PD90, PD120, PD160, PD180, PD240 (a ISS usa PD120/PD180), Robot 36, Martin 1/2, Scottie 1/2/DX. O modo é detectado automaticamente pelo cabeçalho VIS; se perdeu o início, use Forçar modo no começo de uma linha. As imagens ficam em Imagens/PT2VHF.</string>
+    <string name="share">Compartilhar</string>
+    <string name="ar_camera">Câmera AR</string>
 </resources>

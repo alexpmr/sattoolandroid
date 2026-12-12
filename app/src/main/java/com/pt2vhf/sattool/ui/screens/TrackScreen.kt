@@ -12,6 +12,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.Button
@@ -56,7 +57,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-fun TrackScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onPoint: () -> Unit) {
+fun TrackScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onPoint: () -> Unit, onSstv: () -> Unit) {
     val tles by vm.repository.tles.collectAsStateWithLifecycle()
     val txMap by vm.repository.transmitters.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
@@ -94,6 +95,7 @@ fun TrackScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onPoint: () -
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (pos != null) LivePanel(pos, pass, now)
+            FrequencyPanel(transmitters, pos?.rangeRateKmS ?: 0.0)
             Panel {
                 val track = pass?.track.orEmpty()
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -116,7 +118,18 @@ fun TrackScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onPoint: () -
                     Text(" " + stringResource(R.string.log_qso))
                 }
             }
-            FrequencyPanel(transmitters, pos?.rangeRateKmS ?: 0.0)
+            val hasSstv = transmitters.any { it.isSstv }
+            if (hasSstv) {
+                Button(onClick = onSstv, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Filled.Image, null)
+                    Text(" " + stringResource(R.string.sstv_receive))
+                }
+            } else {
+                OutlinedButton(onClick = onSstv, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Filled.Image, null)
+                    Text(" " + stringResource(R.string.sstv_receive))
+                }
+            }
         }
     }
     if (showLog) {
@@ -164,14 +177,14 @@ private fun LivePanel(pos: SatPosition, pass: Pass?, now: Long) {
 private val Color0 = androidx.compose.ui.graphics.Color.Unspecified
 
 @Composable
-private fun FrequencyPanel(list: List<Transmitter>, rangeRate: Double) {
+fun FrequencyPanel(list: List<Transmitter>, rangeRate: Double, maxItems: Int = Int.MAX_VALUE) {
     Panel {
         Text(stringResource(R.string.frequencies_doppler), style = MaterialTheme.typography.titleMedium)
         if (list.isEmpty()) {
             Text(stringResource(R.string.no_transmitters), color = TextDim)
             return@Panel
         }
-        list.forEachIndexed { i, t ->
+        list.take(maxItems).forEachIndexed { i, t ->
             if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

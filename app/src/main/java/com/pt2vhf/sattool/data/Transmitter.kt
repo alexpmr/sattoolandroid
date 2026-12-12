@@ -21,4 +21,5 @@ data class Transmitter(
     val status: String = "",
 ) {
     val isTransponder: Boolean get() = downlinkHigh != null && uplinkLow != null
+    val isSstv: Boolean get() = (mode ?: "").contains("SSTV", true) || description.contains("SSTV", true)
 }

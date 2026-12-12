@@ -20,6 +20,7 @@ import com.pt2vhf.sattool.R
 import com.pt2vhf.sattool.data.SatRepository
 import com.pt2vhf.sattool.ui.FILTER_ALL
 import com.pt2vhf.sattool.ui.FILTER_FAVORITES
+import com.pt2vhf.sattool.ui.FILTER_SSTV
 
 @StringRes
 fun categoryLabel(group: String): Int = when (group) {
@@ -30,13 +31,14 @@ fun categoryLabel(group: String): Int = when (group) {
     "cubesat" -> R.string.cat_cubesat
     "science" -> R.string.cat_science
     FILTER_FAVORITES -> R.string.favorites
+    FILTER_SSTV -> R.string.cat_sstv
     else -> R.string.all_sats
 }
 
 /** Horizontally scrolling chips: Favorites, All, then each CelesTrak category. */
 @Composable
 fun CategoryChips(selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
-    val options = listOf(FILTER_FAVORITES, FILTER_ALL) + SatRepository.TLE_GROUPS
+    val options = listOf(FILTER_FAVORITES, FILTER_ALL, FILTER_SSTV) + SatRepository.TLE_GROUPS
     Row(
         modifier.horizontalScroll(rememberScrollState()).padding(PaddingValues(horizontal = 16.dp)),
         horizontalArrangement = Arrangement.spacedBy(8.dp),

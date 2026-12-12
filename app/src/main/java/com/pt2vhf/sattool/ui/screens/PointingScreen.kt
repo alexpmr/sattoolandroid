@@ -1,6 +1,18 @@
 package com.pt2vhf.sattool.ui.screens
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.view.WindowManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.draw.clip
+import androidx.core.content.ContextCompat
+import com.pt2vhf.sattool.ui.components.ArSkyView
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -81,6 +93,15 @@ fun PointingScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit) {
         ScreenHeader("#$norad", onBack = onBack); return
     }
     KeepScreenOn()
+    val context = LocalContext.current
+    val txMap by vm.repository.transmitters.collectAsStateWithLifecycle()
+    val transmitters = txMap[norad].orEmpty()
+        .sortedWith(compareByDescending<com.pt2vhf.sattool.data.Transmitter> { it.uplinkLow != null }.thenBy { it.downlinkLow ?: Long.MAX_VALUE })
+    var arOn by rememberSaveable { mutableStateOf(false) }
+    val camLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) { arOn = true; vm.updateSettings { it.copy(aimAxis = AimAxis.CAMERA_BACK) } }
+    }
+    if (arOn) LockPortrait()
     val tracker = remember(tle) { Tracker(tle) }
     val declination = remember(obs) { magneticDeclination(obs.observer.latDeg, obs.observer.lonDeg, obs.observer.altM) }
     val attitude by rememberDeviceAttitude(declination)
@@ -117,6 +138,15 @@ fun PointingScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit) {
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                FilterChip(arOn, onClick = {
+                    if (arOn) arOn = false
+                    else if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                        arOn = true
+                        vm.updateSettings { it.copy(aimAxis = AimAxis.CAMERA_BACK) }
+                    } else camLauncher.launch(Manifest.permission.CAMERA)
+                }, label = { Text(stringResource(R.string.ar_camera)) }, leadingIcon = { Icon(Icons.Filled.CameraAlt, null) })
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(axis == AimAxis.CAMERA_BACK, onClick = { vm.updateSettings { it.copy(aimAxis = AimAxis.CAMERA_BACK) } },
                     label = { Text(stringResource(R.string.axis_camera)) })
@@ -134,6 +164,23 @@ fun PointingScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit) {
                     color = Amber,
                 )
             }
+            if (arOn && att != null && att.available) {
+                ArSkyView(
+                    rotation = att.rotation,
+                    declinationDeg = declination,
+                    satAzEl = pos?.let { it.azimuthDeg to it.elevationDeg },
+                    satLabel = tle.name,
+                    track = pass?.track.orEmpty(),
+                    modifier = Modifier.fillMaxWidth().aspectRatio(3f / 4f).clip(RoundedCornerShape(16.dp)),
+                )
+                pos?.let { p ->
+                    Text(
+                        "Az ${Fmt.deg(p.azimuthDeg)}  El ${Fmt.deg(p.elevationDeg)}",
+                        fontFamily = Mono, color = if (p.elevationDeg > 0) Signal else Amber,
+                    )
+                }
+            }
+            if (transmitters.isNotEmpty()) FrequencyPanel(transmitters, pos?.rangeRateKmS ?: 0.0, maxItems = 3)
             Panel {
                 Steering(dAz, dEl, onTarget, enabled = curAz != null)
                 val hint = when {
@@ -201,6 +248,17 @@ private fun Steering(dAz: Double, dEl: Double, onTarget: Boolean, enabled: Boole
         drawLine(col.copy(alpha = 0.5f), c, p, 3f)
         drawCircle(col, if (clamped) 12f else 18f, p)
         if (!clamped) drawCircle(col.copy(alpha = 0.3f), 30f, p)
+    }
+}
+
+@Composable
+private fun LockPortrait() {
+    val context = LocalContext.current
+    DisposableEffect(Unit) {
+        val activity = context as? android.app.Activity
+        val prev = activity?.requestedOrientation
+        activity?.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        onDispose { if (prev != null) activity.requestedOrientation = prev }
     }
 }
 

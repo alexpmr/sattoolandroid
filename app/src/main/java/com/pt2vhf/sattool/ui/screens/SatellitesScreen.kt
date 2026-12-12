@@ -65,7 +65,7 @@ fun SatellitesScreen(vm: MainViewModel, onOpen: (Int) -> Unit) {
 
     val q = query.trim()
     // A search looks through every satellite, whatever category is selected.
-    val inCategory = remember(tles, filter, settings.favorites, cats) { vm.filterTles(tles, filter, settings.favorites) }
+    val inCategory = remember(tles, filter, settings.favorites, cats, tx) { vm.filterTles(tles, filter, settings.favorites) }
     val base = if (q.isNotEmpty()) tles else inCategory
     val filtered = base.filter {
         q.isEmpty() || it.name.contains(q, ignoreCase = true) || it.catalogNumber.toString().startsWith(q)

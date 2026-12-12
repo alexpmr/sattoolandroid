@@ -35,6 +35,7 @@ data class ObserverInfo(val observer: Observer, val fromGps: Boolean)
 
 const val FILTER_FAVORITES = "fav"
 const val FILTER_ALL = "all"
+const val FILTER_SSTV = "sstv"
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainViewModel(app: Application) : AndroidViewModel(app) {
@@ -107,6 +108,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         return when (filter) {
             FILTER_ALL -> tles
             FILTER_FAVORITES -> tles.filter { it.catalogNumber in favorites }
+            FILTER_SSTV -> {
+                val tx = repository.transmitters.value
+                tles.filter { t -> tx[t.catalogNumber]?.any { it.isSstv } == true }
+            }
             else -> tles.filter { cats[it.catalogNumber]?.contains(filter) == true }
         }
     }

@@ -8,12 +8,14 @@ import com.pt2vhf.sattool.alarm.RefreshWorker
 import com.pt2vhf.sattool.data.QsoLog
 import com.pt2vhf.sattool.data.SatRepository
 import com.pt2vhf.sattool.data.SettingsStore
+import com.pt2vhf.sattool.data.SstvReceiver
 import org.osmdroid.config.Configuration
 
 class AppContainer(context: Context) {
     val settings = SettingsStore(context)
     val repository = SatRepository(context, settings)
     val qsoLog = QsoLog(context)
+    val sstv = SstvReceiver(context)
 }
 
 class SatToolApp : Application() {

@@ -33,7 +33,7 @@
     <string name="range_rate">Range rate</string>
     <string name="altitude">Altitude</string>
     <string name="subpoint">Sub-point</string>
-    <string name="frequencies_doppler">Doppler-corrected frequencies</string>
+    <string name="frequencies_doppler">Live RX/TX frequencies (Doppler)</string>
     <string name="no_transmitters">No transmitter data for this satellite (SatNOGS DB).</string>
     <string name="doppler_note">↓ RX: tune your receiver here. ↑ TX: transmit here so the satellite hears the nominal frequency. Updated every second.</string>
     <string name="callsign">Callsign</string>
@@ -107,4 +107,18 @@
     <string name="onboarding_text">Your callsign identifies your station in the log, in ADIF exports and on QRZ.com. You can change it later in Settings.</string>
     <string name="onboarding_continue">Continue</string>
     <string name="callsign_invalid">Enter a valid amateur radio callsign (e.g. PY2ABC).</string>
+    <string name="cat_sstv">SSTV</string>
+    <string name="sstv_title">SSTV reception</string>
+    <string name="sstv_receive">Receive SSTV</string>
+    <string name="sstv_tune_hint">Tune your radio to the downlink (FM). The Doppler-corrected value is on the tracking screen.</string>
+    <string name="sstv_start">Listen</string>
+    <string name="sstv_stop">Stop</string>
+    <string name="sstv_force_mode">Force mode</string>
+    <string name="sstv_idle">Stopped. Tap Listen and hold the phone near the radio speaker.</string>
+    <string name="sstv_waiting">Listening… waiting for a VIS header</string>
+    <string name="sstv_receiving">Receiving %1$s · %2$d%%</string>
+    <string name="sstv_received">Received images</string>
+    <string name="sstv_help">Supported modes: PD50, PD90, PD120, PD160, PD180, PD240 (ISS uses PD120/PD180), Robot 36, Martin 1/2, Scottie 1/2/DX. The mode is detected automatically from the VIS header; if you missed the start, use Force mode at the beginning of a line. Images are saved in Pictures/PT2VHF.</string>
+    <string name="share">Share</string>
+    <string name="ar_camera">AR camera</string>
 </resources>

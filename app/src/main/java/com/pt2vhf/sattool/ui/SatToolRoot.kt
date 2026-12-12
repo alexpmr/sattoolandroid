@@ -35,6 +35,7 @@ import com.pt2vhf.sattool.ui.screens.LogScreen
 import com.pt2vhf.sattool.ui.screens.MapScreen
 import com.pt2vhf.sattool.ui.screens.OnboardingScreen
 import com.pt2vhf.sattool.ui.screens.SplashScreen
+import com.pt2vhf.sattool.ui.screens.SstvScreen
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -129,7 +130,10 @@ private fun MainNav(vm: MainViewModel, trackRequest: Int, onTrackHandled: () -> 
             composable("settings") { SettingsScreen(vm) }
             composable("track/{norad}", arguments = listOf(navArgument("norad") { type = NavType.IntType })) {
                 val norad = it.arguments?.getInt("norad") ?: 0
-                TrackScreen(vm, norad, onBack = { nav.popBackStack() }, onPoint = { nav.navigate("point/$norad") })
+                TrackScreen(vm, norad, onBack = { nav.popBackStack() }, onPoint = { nav.navigate("point/$norad") }, onSstv = { nav.navigate("sstv/$norad") })
+            }
+            composable("sstv/{norad}", arguments = listOf(navArgument("norad") { type = NavType.IntType })) {
+                SstvScreen(vm, it.arguments?.getInt("norad") ?: 0, onBack = { nav.popBackStack() })
             }
             composable("point/{norad}", arguments = listOf(navArgument("norad") { type = NavType.IntType })) {
                 val norad = it.arguments?.getInt("norad") ?: 0
