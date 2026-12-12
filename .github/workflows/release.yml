@@ -1,8 +1,10 @@
 name: Release APK
 
+# Push a branch named release/<version> (e.g. release/v0.1.0-beta1), or merge to main,
+# and this workflow builds the APK and publishes it as a GitHub Release.
 on:
   push:
-    tags: [ 'v*' ]
+    branches: [ main, 'release/**' ]
   workflow_dispatch:
 
 permissions:
@@ -24,7 +26,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="${GITHUB_REF_NAME}"
+          if [[ "$GITHUB_REF_NAME" == release/* ]]; then TAG="${GITHUB_REF_NAME#release/}"; else
+            VER=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts); TAG="v${VER}-build${GITHUB_RUN_NUMBER}"; fi
           cp app/build/outputs/apk/release/app-release.apk "PT2VHF-SatTool-${TAG}.apk"
           gh release create "$TAG" "PT2VHF-SatTool-${TAG}.apk" \
             --title "PT2VHF Sat Tool ${TAG}" \
