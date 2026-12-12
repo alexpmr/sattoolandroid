@@ -22,6 +22,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -56,6 +60,10 @@ fun SatelliteDetailScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onT
     val transmitters = txMap[norad].orEmpty()
         .sortedWith(compareByDescending<Transmitter> { it.amateurScore }.thenBy { it.downlinkLow ?: Long.MAX_VALUE })
     val fav = norad in settings.favorites
+    val manualList by vm.repository.manual.collectAsStateWithLifecycle()
+    val manual = manualList.firstOrNull { it.toTle()?.catalogNumber == norad }
+    var editing by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(tle?.name ?: "#$norad", "#$norad", onBack = onBack) {
@@ -84,6 +92,14 @@ fun SatelliteDetailScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onT
                 })
             }
             FrequencyPanel(transmitters, rr)
+            if (manual != null) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedButton(onClick = { editing = true }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.manual_edit)) }
+                    OutlinedButton(onClick = { scope.launch { vm.repository.deleteManual(norad) }; onBack() }, modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.delete))
+                    }
+                }
+            }
             if (tle != null) {
                 Panel {
                     Text(stringResource(R.string.orbit), style = MaterialTheme.typography.titleMedium)
@@ -97,5 +113,14 @@ fun SatelliteDetailScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onT
                 }
             }
         }
+    }
+    if (editing && manual != null) {
+        ManualSatDialog(manual, onDismiss = { editing = false }, onSave = { m ->
+            editing = false
+            scope.launch {
+                if (m.toTle()?.catalogNumber != norad) vm.repository.deleteManual(norad)
+                vm.repository.saveManual(m)
+            }
+        })
     }
 }

@@ -1,6 +1,11 @@
 package com.pt2vhf.sattool.ui.screens
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -71,6 +76,9 @@ fun SatellitesScreen(vm: MainViewModel, onOpen: (Int) -> Unit) {
         q.isEmpty() || it.name.contains(q, ignoreCase = true) || it.catalogNumber.toString().startsWith(q)
     }.sortedWith(compareByDescending<com.pt2vhf.sattool.core.Tle> { it.catalogNumber in settings.favorites }.thenBy { it.name })
 
+    var adding by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(stringResource(R.string.tab_sats), stringResource(R.string.sats_count, filtered.size))
         OutlinedTextField(
@@ -118,5 +126,15 @@ fun SatellitesScreen(vm: MainViewModel, onOpen: (Int) -> Unit) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
             }
         }
+    }
+        FloatingActionButton(onClick = { adding = true }, modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)) {
+            Icon(Icons.Filled.Add, stringResource(R.string.manual_title))
+        }
+    }
+    if (adding) {
+        ManualSatDialog(null, onDismiss = { adding = false }, onSave = { m ->
+            adding = false
+            scope.launch { vm.repository.saveManual(m) }
+        })
     }
 }

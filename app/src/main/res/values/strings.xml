@@ -126,4 +126,12 @@
     <string name="track">Track</string>
     <string name="orbit">Orbit</string>
     <string name="mode_choice_hint">The mode chosen here is the one shown with az/el on the tracking and pointing screens.</string>
+    <string name="cat_manual">Manual</string>
+    <string name="manual_title">Add satellite manually</string>
+    <string name="manual_help">For newly launched satellites not yet on CelesTrak. Paste the TLE (2 or 3 lines); frequencies are optional. Same NORAD number replaces the downloaded data.</string>
+    <string name="manual_name">Name</string>
+    <string name="manual_edit">Edit</string>
+    <string name="manual_err_format">Invalid TLE: paste lines 1 and 2 with 69 characters each and the same NORAD number.</string>
+    <string name="manual_err_checksum">TLE checksum does not match; check for a copy error.</string>
+    <string name="manual_err_name">Enter a name.</string>
 </resources>

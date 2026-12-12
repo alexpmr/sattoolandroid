@@ -125,4 +125,12 @@
     <string name="track">Rastrear</string>
     <string name="orbit">Órbita</string>
     <string name="mode_choice_hint">O modo escolhido aqui é o que aparece junto do az/el nas telas de rastreio e apontamento.</string>
+    <string name="cat_manual">Manuais</string>
+    <string name="manual_title">Adicionar satélite manualmente</string>
+    <string name="manual_help">Para satélites recém-lançados que ainda não estão na CelesTrak. Cole o TLE (2 ou 3 linhas); frequências são opcionais. O mesmo número NORAD substitui os dados baixados.</string>
+    <string name="manual_name">Nome</string>
+    <string name="manual_edit">Editar</string>
+    <string name="manual_err_format">TLE inválido: cole as linhas 1 e 2 com 69 caracteres cada e o mesmo número NORAD.</string>
+    <string name="manual_err_checksum">O checksum do TLE não confere; verifique se houve erro na cópia.</string>
+    <string name="manual_err_name">Informe um nome.</string>
 </resources>

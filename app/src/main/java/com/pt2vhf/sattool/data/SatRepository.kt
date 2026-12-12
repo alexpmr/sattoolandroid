@@ -35,10 +35,51 @@ class SatRepository(private val context: Context, private val settings: Settings
 
     suspend fun loadCache() = withContext(Dispatchers.IO) {
         if (tleFile.exists()) applyTles(tleFile.readText())
-        if (txFile.exists()) runCatching { _transmitters.value = parseTransmitters(txFile.readText()) }
+        if (txFile.exists()) runCatching { downloadedTx = parseTransmitters(txFile.readText()) }
+        loadManual()
+        publish()
     }
 
-    val hasData: Boolean get() = _tles.value.isNotEmpty()
+    val hasData: Boolean get() = downloadedTles.isNotEmpty()
+
+    // ---- downloaded data and manual entries, merged into the public flows by publish()
+    private var downloadedTles: List<Tle> = emptyList()
+    private var downloadedCats: Map<Int, Set<String>> = emptyMap()
+    private var downloadedTx: Map<Int, List<Transmitter>> = emptyMap()
+    private val manualFile = File(context.filesDir, "manual_sats.json")
+    private val _manual = MutableStateFlow<List<ManualSat>>(emptyList())
+    val manual: StateFlow<List<ManualSat>> = _manual.asStateFlow()
+
+    private fun loadManual() {
+        if (manualFile.exists()) runCatching { _manual.value = json.decodeFromString<List<ManualSat>>(manualFile.readText()) }
+    }
+
+    @Synchronized
+    private fun publish() {
+        val man = _manual.value.mapNotNull { m -> m.toTle()?.let { m to it } }
+        val manIds = man.map { it.second.catalogNumber }.toSet()
+        _tles.value = (downloadedTles.filter { it.catalogNumber !in manIds } + man.map { it.second }).sortedBy { it.name }
+        val cats = downloadedCats.toMutableMap()
+        man.forEach { (_, t) -> cats[t.catalogNumber] = (cats[t.catalogNumber].orEmpty() + MANUAL_GROUP) }
+        _categories.value = cats
+        val tx = downloadedTx.toMutableMap()
+        man.forEach { (m, t) -> m.transmitter(t.catalogNumber)?.let { tx[t.catalogNumber] = listOf(it) + tx[t.catalogNumber].orEmpty() } }
+        _transmitters.value = tx
+    }
+
+    /** Adds or replaces (same NORAD id) a manually entered satellite. */
+    suspend fun saveManual(m: ManualSat) = withContext(Dispatchers.IO) {
+        val id = m.toTle()?.catalogNumber ?: return@withContext
+        _manual.value = _manual.value.filter { it.toTle()?.catalogNumber != id } + m
+        manualFile.writeText(json.encodeToString(kotlinx.serialization.builtins.ListSerializer(ManualSat.serializer()), _manual.value))
+        publish()
+    }
+
+    suspend fun deleteManual(norad: Int) = withContext(Dispatchers.IO) {
+        _manual.value = _manual.value.filter { it.toTle()?.catalogNumber != norad }
+        manualFile.writeText(json.encodeToString(kotlinx.serialization.builtins.ListSerializer(ManualSat.serializer()), _manual.value))
+        publish()
+    }
 
     /** Downloads fresh data. Returns null on success or an error message. */
     suspend fun refresh(): String? = withContext(Dispatchers.IO) {
@@ -65,7 +106,8 @@ class SatRepository(private val context: Context, private val settings: Settings
                 val map = parseTransmitters(tx)
                 if (map.isNotEmpty()) {
                     txFile.writeText(tx)
-                    _transmitters.value = map
+                    downloadedTx = map
+                    publish()
                 }
             } catch (e: Exception) {
                 lastError = lastError ?: (e.message ?: e.javaClass.simpleName)
@@ -93,8 +135,9 @@ class SatRepository(private val context: Context, private val settings: Settings
             } else section.append(line).append('\n')
         }
         flush()
-        _categories.value = cats
-        _tles.value = parseTles(text)
+        downloadedCats = cats
+        downloadedTles = parseTles(text)
+        publish()
     }
 
     private fun parseTles(text: String): List<Tle> =
@@ -123,5 +166,6 @@ class SatRepository(private val context: Context, private val settings: Settings
         /** CelesTrak groups downloaded, in the order shown as categories. */
         val TLE_GROUPS = listOf("amateur", "stations", "visual", "weather", "cubesat", "science")
         private const val GROUP_MARKER = "# GROUP "
+        const val MANUAL_GROUP = "manual"
     }
 }

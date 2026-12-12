@@ -7,6 +7,7 @@ Satellite tracking for radio amateurs (English UI included; the app follows the 
 
 - **Indicativo obrigatório** no primeiro uso (validado).
 - **Busca e categorias**: pesquise por nome ou número NORAD e navegue por categoria (radioamador, estações espaciais, mais brilhantes, meteorológicos, CubeSats, científicos), também como filtro na lista de passagens.
+- **Satélite manual**: na aba Satélites, botão + para cadastrar um satélite novo (recém-lançado) colando nome e TLE; frequências RX/TX e modo são opcionais. Fica na categoria “Manual” e pode ser editado ou apagado.
 - **Passagens**: próximas passagens dos favoritos (ou de todos os satélites) em 48 h, com contagem regressiva, elevação máxima, direção AOS → LOS e indicação de passagem **visível** a olho nu (satélite iluminado com o observador no escuro).
 - **Rastreamento ao vivo**: azimute, elevação, distância, velocidade radial, altitude, ponto subsatélite, iluminado/eclipse e gráfico polar da passagem.
 - **Modo de operação por satélite**: escolha o transmissor/modo (padrão: o mais útil para radioamador, ex. repetidora de voz da ISS); RX/TX corrigidos aparecem junto do az/el.
