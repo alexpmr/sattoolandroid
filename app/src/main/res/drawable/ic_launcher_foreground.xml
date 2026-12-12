@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher logo based on the PT2VHF artwork: lattice tower, radio waves, green/yellow swoosh. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- radio waves -->
+    <path android:pathData="M44,30 A12,12 0 0,0 44,46" android:strokeColor="#4FC3F7" android:strokeWidth="2.6" android:strokeLineCap="round" android:fillColor="#00000000" />
+    <path android:pathData="M39,25 A18,18 0 0,0 39,51" android:strokeColor="#4FC3F7" android:strokeWidth="2.6" android:strokeLineCap="round" android:fillColor="#00000000" />
+    <path android:pathData="M34,20 A24,24 0 0,0 34,56" android:strokeColor="#4FC3F7" android:strokeWidth="2.6" android:strokeLineCap="round" android:fillColor="#00000000" />
+    <path android:pathData="M64,30 A12,12 0 0,1 64,46" android:strokeColor="#4FC3F7" android:strokeWidth="2.6" android:strokeLineCap="round" android:fillColor="#00000000" />
+    <path android:pathData="M69,25 A18,18 0 0,1 69,51" android:strokeColor="#4FC3F7" android:strokeWidth="2.6" android:strokeLineCap="round" android:fillColor="#00000000" />
+    <path android:pathData="M74,20 A24,24 0 0,1 74,56" android:strokeColor="#4FC3F7" android:strokeWidth="2.6" android:strokeLineCap="round" android:fillColor="#00000000" />
+    <!-- tower -->
+    <path android:pathData="M54,40 L44,74 M54,40 L64,74 M50.5,52 L57.5,52 M47.5,62 L60.5,62 M50.5,52 L60.5,62 M57.5,52 L47.5,62 M47.5,62 L64,74 M60.5,62 L44,74"
+        android:strokeColor="#FFFFFF" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" />
+    <path android:fillColor="#FFFFFF" android:pathData="M54,38 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+    <!-- green and yellow swoosh -->
+    <path android:fillColor="#2EAD4B" android:pathData="M26,84 C40,70 66,66 84,72 C66,70 44,74 26,84 Z" />
+    <path android:fillColor="#FFD400" android:pathData="M30,84 C46,74 68,72 82,74 C66,76 48,78 30,84 Z" />
+</vector>
