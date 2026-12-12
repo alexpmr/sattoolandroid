@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
@@ -34,7 +35,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pt2vhf.sattool.R
 import com.pt2vhf.sattool.core.Tracker
 import com.pt2vhf.sattool.ui.MainViewModel
+import com.pt2vhf.sattool.data.SatRepository
+import com.pt2vhf.sattool.ui.components.CategoryChips
 import com.pt2vhf.sattool.ui.components.Fmt
+import com.pt2vhf.sattool.ui.components.categoryLabel
 import com.pt2vhf.sattool.ui.components.ScreenHeader
 import com.pt2vhf.sattool.ui.theme.Amber
 import com.pt2vhf.sattool.ui.theme.Mono
@@ -49,7 +53,8 @@ fun SatellitesScreen(vm: MainViewModel, onOpen: (Int) -> Unit) {
     val obs by vm.observer.collectAsStateWithLifecycle()
     val now by vm.now.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
-    var onlyFav by rememberSaveable { mutableStateOf(false) }
+    var filter by rememberSaveable { mutableStateOf(com.pt2vhf.sattool.ui.FILTER_ALL) }
+    val cats by vm.repository.categories.collectAsStateWithLifecycle()
 
     val trackers = remember(tles) { tles.associate { it.catalogNumber to Tracker(it) } }
     // refresh elevations every 5 s, not every tick
@@ -58,25 +63,28 @@ fun SatellitesScreen(vm: MainViewModel, onOpen: (Int) -> Unit) {
         trackers.mapValues { (_, t) -> runCatching { t.elevation(obs.observer, System.currentTimeMillis()) }.getOrDefault(-90.0) }
     }
 
-    val filtered = tles.filter {
-        (!onlyFav || it.catalogNumber in settings.favorites) &&
-            (query.isBlank() || it.name.contains(query, ignoreCase = true) || it.catalogNumber.toString().startsWith(query))
+    val q = query.trim()
+    // A search looks through every satellite, whatever category is selected.
+    val inCategory = remember(tles, filter, settings.favorites, cats) { vm.filterTles(tles, filter, settings.favorites) }
+    val base = if (q.isNotEmpty()) tles else inCategory
+    val filtered = base.filter {
+        q.isEmpty() || it.name.contains(q, ignoreCase = true) || it.catalogNumber.toString().startsWith(q)
     }.sortedWith(compareByDescending<com.pt2vhf.sattool.core.Tle> { it.catalogNumber in settings.favorites }.thenBy { it.name })
 
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader(stringResource(R.string.tab_sats), stringResource(R.string.sats_count, tles.size)) {
-            IconButton(onClick = { onlyFav = !onlyFav }) {
-                Icon(if (onlyFav) Icons.Filled.Star else Icons.Filled.StarBorder, contentDescription = stringResource(R.string.favorites), tint = Amber)
-            }
-        }
+        ScreenHeader(stringResource(R.string.tab_sats), stringResource(R.string.sats_count, filtered.size))
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
             leadingIcon = { Icon(Icons.Filled.Search, null) },
             placeholder = { Text(stringResource(R.string.search_hint)) },
             singleLine = true,
+            trailingIcon = {
+                if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Close, stringResource(R.string.clear)) }
+            },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         )
+        CategoryChips(filter, { filter = it; query = "" }, Modifier.padding(top = 8.dp))
         LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
             items(filtered, key = { it.catalogNumber }) { tle ->
                 val fav = tle.catalogNumber in settings.favorites
@@ -95,9 +103,14 @@ fun SatellitesScreen(vm: MainViewModel, onOpen: (Int) -> Unit) {
                     }
                     Column(Modifier.weight(1f)) {
                         Text(tle.name, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                        val catText = cats[tle.catalogNumber].orEmpty()
+                            .sortedBy { SatRepository.TLE_GROUPS.indexOf(it) }
+                            .map { stringResource(categoryLabel(it)) }
+                            .joinToString(", ")
                         Text(
-                            "#${tle.catalogNumber}" + if (nTx > 0) " · " + stringResource(R.string.tx_count, nTx) else "",
-                            color = TextDim, fontSize = 12.sp,
+                            "#${tle.catalogNumber}" + (if (nTx > 0) " · " + stringResource(R.string.tx_count, nTx) else "") +
+                                (if (catText.isNotEmpty()) " · $catText" else ""),
+                            color = TextDim, fontSize = 12.sp, maxLines = 1,
                         )
                     }
                     if (el > 0) Text(Fmt.deg(el), fontFamily = Mono, color = Signal, modifier = Modifier.padding(end = 12.dp))

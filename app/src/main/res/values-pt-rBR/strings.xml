@@ -86,7 +86,7 @@
     <string name="qrz_key_help">Em QRZ.com › Logbook › Settings. Fica guardada só neste celular.</string>
     <string name="data">Dados</string>
     <string name="data_status">%1$d satélites · última atualização: %2$s</string>
-    <string name="data_sources">Órbitas: CelesTrak (amateur, stations, weather, cubesat). Frequências: SatNOGS DB. Atualização automática a cada 12 h.</string>
+    <string name="data_sources">Órbitas: CelesTrak (radioamador, estações, brilhantes, meteorológicos, cubesats, científicos). Frequências: SatNOGS DB. Atualização automática a cada 12 h.</string>
     <string name="about">Sobre</string>
     <string name="about_text">Rastreamento de satélites para radioamadores: previsões SGP4/SDP4, Doppler, alarmes de passagem, mapa, apontamento de antena e log. Mapas © colaboradores do OpenStreetMap.</string>
     <string name="language">Idioma</string>
@@ -94,4 +94,16 @@
     <string name="channel_passes_desc">Avisos antes das passagens dos seus satélites favoritos</string>
     <string name="notif_pass_title">Passagem do %1$s em breve</string>
     <string name="notif_pass_text">AOS %1$s · máx %2$d° · nasce em %3$d° de azimute</string>
+    <string name="cat_amateur">Radioamador</string>
+    <string name="cat_stations">Estações espaciais</string>
+    <string name="cat_visual">Mais brilhantes</string>
+    <string name="cat_weather">Meteorológicos</string>
+    <string name="cat_cubesat">CubeSats</string>
+    <string name="cat_science">Científicos</string>
+    <string name="search_sats">Pesquisar satélites</string>
+    <string name="clear">Limpar</string>
+    <string name="onboarding_title">Bem-vindo! Qual é o seu indicativo?</string>
+    <string name="onboarding_text">O indicativo identifica sua estação no log, nas exportações ADIF e no QRZ.com. Você pode mudá-lo depois em Ajustes.</string>
+    <string name="onboarding_continue">Continuar</string>
+    <string name="callsign_invalid">Informe um indicativo de radioamador válido (ex.: PY2ABC).</string>
 </resources>

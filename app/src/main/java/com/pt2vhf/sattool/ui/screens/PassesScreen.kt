@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -35,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pt2vhf.sattool.R
 import com.pt2vhf.sattool.core.Pass
 import com.pt2vhf.sattool.ui.MainViewModel
+import com.pt2vhf.sattool.ui.components.CategoryChips
 import com.pt2vhf.sattool.ui.components.Chip
 import com.pt2vhf.sattool.ui.components.Fmt
 import com.pt2vhf.sattool.ui.components.Panel
@@ -46,10 +48,10 @@ import com.pt2vhf.sattool.ui.theme.Sky
 import com.pt2vhf.sattool.ui.theme.TextDim
 
 @Composable
-fun PassesScreen(vm: MainViewModel, onOpen: (Int) -> Unit) {
+fun PassesScreen(vm: MainViewModel, onOpen: (Int) -> Unit, onSearch: () -> Unit) {
     val passes by vm.passes.collectAsStateWithLifecycle()
     val now by vm.now.collectAsStateWithLifecycle()
-    val all by vm.showAllPasses.collectAsStateWithLifecycle()
+    val filter by vm.passFilter.collectAsStateWithLifecycle()
     val refreshing by vm.repository.refreshing.collectAsStateWithLifecycle()
     val tles by vm.repository.tles.collectAsStateWithLifecycle()
     val obs by vm.observer.collectAsStateWithLifecycle()
@@ -60,14 +62,14 @@ fun PassesScreen(vm: MainViewModel, onOpen: (Int) -> Unit) {
             subtitle = (if (obs.fromGps) "GPS · " else "") + Fmt.latLon(obs.observer.latDeg, obs.observer.lonDeg),
         ) {
             if (refreshing) CircularProgressIndicator(Modifier.size(22.dp).padding(end = 4.dp), strokeWidth = 2.dp)
+            IconButton(onClick = onSearch) {
+                Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.search_sats))
+            }
             IconButton(onClick = { vm.refresh() }, enabled = !refreshing) {
                 Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.update_data))
             }
         }
-        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = !all, onClick = { vm.setShowAllPasses(false) }, label = { Text(stringResource(R.string.favorites)) })
-            FilterChip(selected = all, onClick = { vm.setShowAllPasses(true) }, label = { Text(stringResource(R.string.all_sats)) })
-        }
+        CategoryChips(filter, { vm.setPassFilter(it) })
         val list = passes
         when {
             tles.isEmpty() && !refreshing -> EmptyState(stringResource(R.string.no_data_hint))

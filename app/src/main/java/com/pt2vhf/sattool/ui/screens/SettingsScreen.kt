@@ -83,8 +83,12 @@ fun SettingsScreen(vm: MainViewModel) {
             Panel {
                 Text(stringResource(R.string.station), style = MaterialTheme.typography.titleMedium)
                 OutlinedTextField(
-                    call, { call = it.uppercase().trim(); vm.updateSettings { st -> st.copy(callsign = call) } },
+                    call, {
+                        call = it.uppercase().trim()
+                        if (isValidCallsign(call)) vm.updateSettings { st -> st.copy(callsign = call) }
+                    },
                     label = { Text(stringResource(R.string.my_callsign)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    isError = !isValidCallsign(call),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
                 )
                 SwitchRow(stringResource(R.string.use_gps), s.useGps) { v -> vm.updateSettings { it.copy(useGps = v) } }

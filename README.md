@@ -5,6 +5,8 @@ Satellite tracking for radio amateurs (English UI included; the app follows the 
 
 ## Recursos (v0.1)
 
+- **Indicativo obrigatório** no primeiro uso (validado).
+- **Busca e categorias**: pesquise por nome ou número NORAD e navegue por categoria (radioamador, estações espaciais, mais brilhantes, meteorológicos, CubeSats, científicos), também como filtro na lista de passagens.
 - **Passagens**: próximas passagens dos favoritos (ou de todos os satélites) em 48 h, com contagem regressiva, elevação máxima, direção AOS → LOS e indicação de passagem **visível** a olho nu (satélite iluminado com o observador no escuro).
 - **Rastreamento ao vivo**: azimute, elevação, distância, velocidade radial, altitude, ponto subsatélite, iluminado/eclipse e gráfico polar da passagem.
 - **Doppler**: frequências de subida e descida corrigidas a cada segundo, a partir do banco SatNOGS DB (inclui transponders lineares e invertidos).
@@ -33,6 +35,6 @@ O GitHub Actions compila e publica o APK em cada push/PR (aba *Actions* › arte
 
 ## Fontes de dados
 
-- Elementos orbitais: [CelesTrak](https://celestrak.org) (grupos amateur, stations, weather, cubesat)
+- Elementos orbitais: [CelesTrak](https://celestrak.org) (grupos amateur, stations, visual, weather, cubesat, science)
 - Transmissores: [SatNOGS DB](https://db.satnogs.org)
 - Mapas: © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright)

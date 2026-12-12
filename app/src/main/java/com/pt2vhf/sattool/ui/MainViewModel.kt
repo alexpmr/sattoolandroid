@@ -33,6 +33,9 @@ import kotlinx.coroutines.withContext
 
 data class ObserverInfo(val observer: Observer, val fromGps: Boolean)
 
+const val FILTER_FAVORITES = "fav"
+const val FILTER_ALL = "all"
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val c = app.container
@@ -40,6 +43,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val qsoLog = c.qsoLog
 
     val settings: StateFlow<AppSettings> = c.settings.settings.stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
+    /** Null until the stored settings have been read (avoids flashing onboarding). */
+    val storedSettings: StateFlow<AppSettings?> = c.settings.settings.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val lastTleUpdate: StateFlow<Long> = c.settings.lastTleUpdate.stateIn(viewModelScope, SharingStarted.Eagerly, 0L)
 
     private val locationPermission = MutableStateFlow(LocationHelper.hasPermission(app))
@@ -64,8 +69,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), System.currentTimeMillis())
 
-    private val _showAllPasses = MutableStateFlow(false)
-    val showAllPasses: StateFlow<Boolean> = _showAllPasses.asStateFlow()
+    /** Pass list filter: [FILTER_FAVORITES], [FILTER_ALL] or a CelesTrak group name. */
+    private val _passFilter = MutableStateFlow(FILTER_FAVORITES)
+    val passFilter: StateFlow<String> = _passFilter.asStateFlow()
 
     private val _passes = MutableStateFlow<List<Pass>?>(null)
     val passes: StateFlow<List<Pass>?> = _passes.asStateFlow()
@@ -80,27 +86,38 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             repository.loadCache()
             qsoLog.load()
             val stale = System.currentTimeMillis() - c.settings.lastTleUpdate.first() > 24 * 3_600_000L
-            if (!repository.hasData || stale) refresh()
+            val noCategories = repository.categories.value.isEmpty()
+            if (!repository.hasData || stale || noCategories) refresh()
         }
         viewModelScope.launch {
-            combine(repository.tles, observer, settings, _showAllPasses) { t, o, s, all -> Quad(t, o.observer, s, all) }
+            combine(repository.tles, observer, settings, _passFilter) { t, o, s, f -> Quad(t, o.observer, s, f) }
                 .distinctUntilChanged { a, b ->
                     a.tles === b.tles && a.obs == b.obs && a.s.favorites == b.s.favorites &&
-                        a.s.minElevationDeg == b.s.minElevationDeg && a.all == b.all
+                        a.s.minElevationDeg == b.s.minElevationDeg && a.filter == b.filter
                 }
-                .collect { q -> recomputePasses(q.tles, q.obs, q.s, q.all) }
+                .collect { q -> recomputePasses(q.tles, q.obs, q.s, q.filter) }
         }
     }
 
-    private data class Quad(val tles: List<Tle>, val obs: Observer, val s: AppSettings, val all: Boolean)
+    private data class Quad(val tles: List<Tle>, val obs: Observer, val s: AppSettings, val filter: String)
 
-    private fun recomputePasses(tles: List<Tle>, obs: Observer, s: AppSettings, all: Boolean) {
+    /** Applies a favorites/all/category filter to a TLE list. */
+    fun filterTles(tles: List<Tle>, filter: String, favorites: Set<Int>): List<Tle> {
+        val cats = repository.categories.value
+        return when (filter) {
+            FILTER_ALL -> tles
+            FILTER_FAVORITES -> tles.filter { it.catalogNumber in favorites }
+            else -> tles.filter { cats[it.catalogNumber]?.contains(filter) == true }
+        }
+    }
+
+    private fun recomputePasses(tles: List<Tle>, obs: Observer, s: AppSettings, filter: String) {
         passJob?.cancel()
         passJob = viewModelScope.launch {
             _passes.value = null
             val list = withContext(Dispatchers.Default) {
                 val now = System.currentTimeMillis()
-                val sats = if (all) tles else tles.filter { it.catalogNumber in s.favorites }
+                val sats = filterTles(tles, filter, s.favorites)
                 sats.flatMap { tle ->
                     runCatching { PassPredictor(Tracker(tle), obs).nextPasses(now - 15 * 60_000L, 48.0, s.minElevationDeg) }
                         .getOrDefault(emptyList())
@@ -120,7 +137,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun consumeMessage() { _message.value = null }
 
-    fun setShowAllPasses(v: Boolean) { _showAllPasses.value = v }
+    fun setPassFilter(f: String) { _passFilter.value = f }
 
     fun onLocationPermissionChanged() {
         locationPermission.value = LocationHelper.hasPermission(getApplication())

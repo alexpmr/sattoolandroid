@@ -23,6 +23,10 @@ class SatRepository(private val context: Context, private val settings: Settings
     private val _tles = MutableStateFlow<List<Tle>>(emptyList())
     val tles: StateFlow<List<Tle>> = _tles.asStateFlow()
 
+    /** NORAD id -> CelesTrak groups it was listed in (see [TLE_GROUPS]). */
+    private val _categories = MutableStateFlow<Map<Int, Set<String>>>(emptyMap())
+    val categories: StateFlow<Map<Int, Set<String>>> = _categories.asStateFlow()
+
     private val _transmitters = MutableStateFlow<Map<Int, List<Transmitter>>>(emptyMap())
     val transmitters: StateFlow<Map<Int, List<Transmitter>>> = _transmitters.asStateFlow()
 
@@ -30,7 +34,7 @@ class SatRepository(private val context: Context, private val settings: Settings
     val refreshing: StateFlow<Boolean> = _refreshing.asStateFlow()
 
     suspend fun loadCache() = withContext(Dispatchers.IO) {
-        if (tleFile.exists()) _tles.value = parseTles(tleFile.readText())
+        if (tleFile.exists()) applyTles(tleFile.readText())
         if (txFile.exists()) runCatching { _transmitters.value = parseTransmitters(txFile.readText()) }
     }
 
@@ -44,7 +48,8 @@ class SatRepository(private val context: Context, private val settings: Settings
             var lastError: String? = null
             for (group in TLE_GROUPS) {
                 try {
-                    sb.append(httpGet("https://celestrak.org/NORAD/elements/gp.php?GROUP=$group&FORMAT=tle")).append('\n')
+                    val text = httpGet("https://celestrak.org/NORAD/elements/gp.php?GROUP=$group&FORMAT=tle")
+                    sb.append(GROUP_MARKER).append(group).append('\n').append(text).append('\n')
                 } catch (e: Exception) {
                     lastError = e.message ?: e.javaClass.simpleName
                 }
@@ -52,7 +57,7 @@ class SatRepository(private val context: Context, private val settings: Settings
             val parsed = parseTles(sb.toString())
             if (parsed.isNotEmpty()) {
                 tleFile.writeText(sb.toString())
-                _tles.value = parsed
+                applyTles(sb.toString())
                 settings.setLastTleUpdate(System.currentTimeMillis())
             }
             try {
@@ -69,6 +74,27 @@ class SatRepository(private val context: Context, private val settings: Settings
         } finally {
             _refreshing.value = false
         }
+    }
+
+    /** Parses a cache file whose sections start with [GROUP_MARKER] lines. */
+    private fun applyTles(text: String) {
+        val cats = HashMap<Int, MutableSet<String>>()
+        var group: String? = null
+        val section = StringBuilder()
+        fun flush() {
+            val g = group
+            if (g != null) Tle.parseMany(section.toString()).forEach { cats.getOrPut(it.catalogNumber) { mutableSetOf() }.add(g) }
+            section.setLength(0)
+        }
+        for (line in text.lineSequence()) {
+            if (line.startsWith(GROUP_MARKER)) {
+                flush()
+                group = line.removePrefix(GROUP_MARKER).trim()
+            } else section.append(line).append('\n')
+        }
+        flush()
+        _categories.value = cats
+        _tles.value = parseTles(text)
     }
 
     private fun parseTles(text: String): List<Tle> =
@@ -94,6 +120,8 @@ class SatRepository(private val context: Context, private val settings: Settings
     }
 
     companion object {
-        val TLE_GROUPS = listOf("amateur", "stations", "weather", "cubesat")
+        /** CelesTrak groups downloaded, in the order shown as categories. */
+        val TLE_GROUPS = listOf("amateur", "stations", "visual", "weather", "cubesat", "science")
+        private const val GROUP_MARKER = "# GROUP "
     }
 }

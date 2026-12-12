@@ -87,7 +87,7 @@
     <string name="qrz_key_help">Found at QRZ.com › Logbook › Settings. Stored only on this phone.</string>
     <string name="data">Data</string>
     <string name="data_status">%1$d satellites · last update: %2$s</string>
-    <string name="data_sources">Orbits: CelesTrak (amateur, stations, weather, cubesat). Frequencies: SatNOGS DB. Updated automatically every 12 h.</string>
+    <string name="data_sources">Orbits: CelesTrak (amateur, stations, brightest, weather, cubesat, science). Frequencies: SatNOGS DB. Updated automatically every 12 h.</string>
     <string name="about">About</string>
     <string name="about_text">Satellite tracking for radio amateurs: SGP4/SDP4 predictions, Doppler, pass alarms, map, antenna pointing and logging. Map tiles © OpenStreetMap contributors.</string>
     <string name="language">Language</string>
@@ -95,4 +95,16 @@
     <string name="channel_passes_desc">Alerts before passes of your favorite satellites</string>
     <string name="notif_pass_title">%1$s pass soon</string>
     <string name="notif_pass_text">AOS %1$s · max %2$d° · rises at %3$d° az</string>
+    <string name="cat_amateur">Amateur radio</string>
+    <string name="cat_stations">Space stations</string>
+    <string name="cat_visual">Brightest</string>
+    <string name="cat_weather">Weather</string>
+    <string name="cat_cubesat">CubeSats</string>
+    <string name="cat_science">Science</string>
+    <string name="search_sats">Search satellites</string>
+    <string name="clear">Clear</string>
+    <string name="onboarding_title">Welcome! What is your callsign?</string>
+    <string name="onboarding_text">Your callsign identifies your station in the log, in ADIF exports and on QRZ.com. You can change it later in Settings.</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="callsign_invalid">Enter a valid amateur radio callsign (e.g. PY2ABC).</string>
 </resources>
