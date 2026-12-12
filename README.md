@@ -1,6 +1,6 @@
 # PT2VHF Sat Tool for Android
 
-Rastreamento de satélites para radioamadores, em Kotlin + Jetpack Compose.
+Rastreamento de satélites para radioamadores, em Kotlin + Jetpack Compose. Site: [www.PT2VHF.com](https://www.pt2vhf.com)
 Satellite tracking for radio amateurs (English UI included; the app follows the phone language).
 
 ## Recursos (v0.1)

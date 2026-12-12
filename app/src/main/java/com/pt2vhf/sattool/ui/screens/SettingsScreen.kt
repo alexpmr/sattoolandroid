@@ -158,6 +158,9 @@ fun SettingsScreen(vm: MainViewModel) {
                 Text(stringResource(R.string.about), style = MaterialTheme.typography.titleMedium)
                 Text("PT2VHF Sat Tool for Android ${BuildConfig.VERSION_NAME}", fontSize = 13.sp)
                 Text(stringResource(R.string.about_text), color = TextDim, fontSize = 12.sp)
+                OutlinedButton(onClick = {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(WEBSITE_URL)))
+                }) { Text(WEBSITE_LABEL) }
                 if (Build.VERSION.SDK_INT >= 33) {
                     OutlinedButton(onClick = {
                         context.startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, android.net.Uri.parse("package:" + context.packageName)))

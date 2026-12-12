@@ -48,6 +48,7 @@ fun OnboardingScreen(onDone: (String) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     ) {
         Text(stringResource(R.string.app_name), fontFamily = Mono, color = Amber, fontSize = 28.sp)
+        Text(WEBSITE_LABEL, color = TextDim)
         Text(stringResource(R.string.onboarding_title), style = MaterialTheme.typography.headlineSmall)
         Text(stringResource(R.string.onboarding_text), color = TextDim)
         OutlinedTextField(

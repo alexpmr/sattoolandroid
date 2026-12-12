@@ -34,6 +34,10 @@ import com.pt2vhf.sattool.R
 import com.pt2vhf.sattool.ui.screens.LogScreen
 import com.pt2vhf.sattool.ui.screens.MapScreen
 import com.pt2vhf.sattool.ui.screens.OnboardingScreen
+import com.pt2vhf.sattool.ui.screens.SplashScreen
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import com.pt2vhf.sattool.ui.screens.PassesScreen
 import com.pt2vhf.sattool.ui.screens.PointingScreen
 import com.pt2vhf.sattool.ui.screens.SatellitesScreen
@@ -52,6 +56,11 @@ private val tabs = listOf(
 
 @Composable
 fun SatToolRoot(vm: MainViewModel, trackRequest: Int, onTrackHandled: () -> Unit) {
+    var splashDone by rememberSaveable { mutableStateOf(false) }
+    if (!splashDone) {
+        SplashScreen { splashDone = true }
+        return
+    }
     val stored by vm.storedSettings.collectAsStateWithLifecycle()
     val current = stored ?: return // still reading settings
     if (current.callsign.isBlank()) {
