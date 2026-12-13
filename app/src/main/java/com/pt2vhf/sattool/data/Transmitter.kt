@@ -44,3 +44,33 @@ data class Transmitter(
 /** The transmitter chosen by the user for this satellite, or the best amateur default. */
 fun List<Transmitter>.selectFor(selectedUuid: String?): Transmitter? =
     firstOrNull { it.uuid == selectedUuid } ?: maxByOrNull { it.amateurScore }
+
+/** Operating-mode families used to filter satellites (derived from SatNOGS transmitter modes). */
+enum class ModeClass { FM, LINEAR, CW, APRS, DIGITAL, SSTV }
+
+private val APRS_RE = Regex("aprs|digipeater|digi-peater|packet", RegexOption.IGNORE_CASE)
+
+/** Mode families of this transmitter; empty when SatNOGS gives no mode. */
+val Transmitter.modeClasses: Set<ModeClass>
+    get() {
+        val m = (mode ?: "").trim().uppercase()
+        val out = mutableSetOf<ModeClass>()
+        if (isSstv) out += ModeClass.SSTV
+        if (APRS_RE.containsMatchIn(description) || (m.startsWith("AFSK") && uplinkLow != null)) out += ModeClass.APRS
+        when {
+            m == "USB" || m == "LSB" || m == "SSB" || m.startsWith("SSB") -> out += ModeClass.LINEAR
+            m == "CW" -> out += ModeClass.CW
+            m == "FM" || m == "FMN" || m == "NFM" -> if (ModeClass.SSTV !in out && ModeClass.APRS !in out) out += ModeClass.FM
+            m.isEmpty() || m == "AM" || m == "UNKNOWN" -> {}
+            m.startsWith("AFSK") && ModeClass.APRS in out -> {}
+            !isSstv -> out += ModeClass.DIGITAL
+        }
+        // A transponder that passes a band through is linear whatever mode its entry names.
+        if (isTransponder && (type.equals("Transponder", true) || Regex("linear|transponder", RegexOption.IGNORE_CASE).containsMatchIn(description))) {
+            out += ModeClass.LINEAR
+        }
+        return out
+    }
+
+/** True when any active transmitter in the list is in [mode]. */
+fun List<Transmitter>.hasMode(mode: ModeClass): Boolean = any { it.alive && mode in it.modeClasses }

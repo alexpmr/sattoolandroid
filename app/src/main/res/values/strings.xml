@@ -134,4 +134,10 @@
     <string name="manual_err_format">Invalid TLE: paste lines 1 and 2 with 69 characters each and the same NORAD number.</string>
     <string name="manual_err_checksum">TLE checksum does not match; check for a copy error.</string>
     <string name="manual_err_name">Enter a name.</string>
+    <string name="mode_any">Any mode</string>
+    <string name="mode_fm">FM</string>
+    <string name="mode_linear">SSB / linear</string>
+    <string name="mode_cw">CW</string>
+    <string name="mode_aprs">APRS / packet</string>
+    <string name="mode_digital">Digital</string>
 </resources>
