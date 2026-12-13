@@ -20,6 +20,7 @@ Satellite tracking for radio amateurs (English UI included; the app follows the 
 - Localização por GPS ou manual; padrão: Brasília (PT2).
 
 - **SSTV**: recepção pelo microfone com decodificador próprio (PD50–PD240, Robot 36, Martin, Scottie), detecção automática pelo VIS, imagens salvas em Imagens/PT2VHF. Filtro “SSTV” mostra os satélites com esse modo.
+- **Filtro por modo** (Satélites e Passagens): FM, SSB/linear, CW, APRS/packet, digital e SSTV, a partir dos transmissores ativos do SatNOGS.
 - **Realidade aumentada**: no apontamento, a câmera mostra o satélite, a trilha da passagem, o horizonte e os pontos cardeais.
 
 Próximas etapas: controle de rádio/rotor, envio do indicativo para o mapa de usuários do site.

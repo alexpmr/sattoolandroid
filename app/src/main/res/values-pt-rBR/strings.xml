@@ -133,4 +133,10 @@
     <string name="manual_err_format">TLE inválido: cole as linhas 1 e 2 com 69 caracteres cada e o mesmo número NORAD.</string>
     <string name="manual_err_checksum">O checksum do TLE não confere; verifique se houve erro na cópia.</string>
     <string name="manual_err_name">Informe um nome.</string>
+    <string name="mode_any">Qualquer modo</string>
+    <string name="mode_fm">FM</string>
+    <string name="mode_linear">SSB / linear</string>
+    <string name="mode_cw">CW</string>
+    <string name="mode_aprs">APRS / packet</string>
+    <string name="mode_digital">Digital</string>
 </resources>
