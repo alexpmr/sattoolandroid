@@ -37,10 +37,10 @@ tap_text "ISS" && shot 05-satelite-detalhe 4 && adb shell input keyevent 4
 tap_text "Mapa" && shot 06-mapa 10
 tap_text "Log" && shot 07-log 3
 tap_text "Ajustes" && shot 08-ajustes 3
-tap_text "Passagens" && sleep 3
-# First pass in the list opens the live tracking screen.
-B=$(dump | tr '>' '\n' | grep -E 'clickable="true"' | grep -o 'bounds="\[0,[0-9]*\]\[[0-9]*,[0-9]*\]"' | sed -n 2p | grep -oE '[0-9]+' | tr '\n' ' ')
-if [ -n "$B" ]; then set -- $B; adb shell input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); shot 09-acompanhamento 5
-  tap_text "Apontar" && shot 10-apontamento 5; fi
+tap_text "Passagens" && sleep 2
+# Live tracking of the ISS (same intent the pass alarm uses), then the pointing aid.
+adb shell am start -n $PKG/.MainActivity --ei track_norad 25544 >/dev/null
+shot 09-acompanhamento 6
+tap_text "Apontar" && shot 10-apontamento 6
 dump > "$OUT/last-ui.xml"
 ls -la "$OUT"

@@ -7,6 +7,9 @@ on:
     branches: [ 'claude/**' ]
     paths: [ '.github/workflows/screenshots.yml', 'scripts/screenshots.sh' ]
 
+permissions:
+  contents: write
+
 jobs:
   shots:
     runs-on: ubuntu-latest
@@ -39,3 +42,9 @@ jobs:
         with:
           name: screenshots
           path: shots/
+      - name: Publish to the site-screenshots branch
+        if: always()
+        run: |
+          cd shots && git init -q -b site-screenshots && git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Screenshots from run ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" site-screenshots
