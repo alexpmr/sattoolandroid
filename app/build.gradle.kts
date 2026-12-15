@@ -7,14 +7,14 @@ plugins {
 
 android {
     namespace = "com.pt2vhf.sattool"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.pt2vhf.sattool"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 6
-        versionName = "0.4.2"
+        targetSdk = 36
+        versionCode = 8
+        versionName = "0.5.1"
     }
 
     // Release signing key comes from CI secrets (see README); without them, release falls back to the debug key.

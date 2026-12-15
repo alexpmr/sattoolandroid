@@ -102,10 +102,13 @@
     <string name="cat_science">Científicos</string>
     <string name="search_sats">Pesquisar satélites</string>
     <string name="clear">Limpar</string>
-    <string name="onboarding_title">Bem-vindo! Qual é o seu indicativo?</string>
-    <string name="onboarding_text">O indicativo identifica sua estação no log, nas exportações ADIF e no QRZ.com. Você pode mudá-lo depois em Ajustes.</string>
+    <string name="onboarding_title">Bem-vindo! Qual é o seu indicativo e e-mail?</string>
+    <string name="onboarding_text">O indicativo identifica sua estação no log, nas exportações ADIF e no QRZ.com, e aparece no mapa de estações do PT2VHF Sat Tool em www.pt2vhf.com. Você pode mudar os dois depois em Ajustes.</string>
     <string name="onboarding_continue">Continuar</string>
     <string name="callsign_invalid">Informe um indicativo de radioamador válido (ex.: PY2ABC).</string>
+    <string name="my_email">Meu e-mail</string>
+    <string name="email_invalid">Informe um e-mail válido.</string>
+    <string name="email_help">Enviado só para www.pt2vhf.com, para avisos sobre o app. Nunca é publicado.</string>
     <string name="cat_sstv">SSTV</string>
     <string name="sstv_title">Recepção de SSTV</string>
     <string name="sstv_receive">Receber SSTV</string>
@@ -133,4 +136,10 @@
     <string name="manual_err_format">TLE inválido: cole as linhas 1 e 2 com 69 caracteres cada e o mesmo número NORAD.</string>
     <string name="manual_err_checksum">O checksum do TLE não confere; verifique se houve erro na cópia.</string>
     <string name="manual_err_name">Informe um nome.</string>
+    <string name="mode_any">Qualquer modo</string>
+    <string name="mode_fm">FM</string>
+    <string name="mode_linear">SSB / linear</string>
+    <string name="mode_cw">CW</string>
+    <string name="mode_aprs">APRS / packet</string>
+    <string name="mode_digital">Digital</string>
 </resources>

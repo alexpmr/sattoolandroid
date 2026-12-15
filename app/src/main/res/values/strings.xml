@@ -103,10 +103,13 @@
     <string name="cat_science">Science</string>
     <string name="search_sats">Search satellites</string>
     <string name="clear">Clear</string>
-    <string name="onboarding_title">Welcome! What is your callsign?</string>
-    <string name="onboarding_text">Your callsign identifies your station in the log, in ADIF exports and on QRZ.com. You can change it later in Settings.</string>
+    <string name="onboarding_title">Welcome! What are your callsign and e-mail?</string>
+    <string name="onboarding_text">Your callsign identifies your station in the log, in ADIF exports and on QRZ.com, and appears on the map of PT2VHF Sat Tool stations at www.pt2vhf.com. You can change both later in Settings.</string>
     <string name="onboarding_continue">Continue</string>
     <string name="callsign_invalid">Enter a valid amateur radio callsign (e.g. PY2ABC).</string>
+    <string name="my_email">My e-mail</string>
+    <string name="email_invalid">Enter a valid e-mail address.</string>
+    <string name="email_help">Sent only to www.pt2vhf.com, for news about the app. It is never published.</string>
     <string name="cat_sstv">SSTV</string>
     <string name="sstv_title">SSTV reception</string>
     <string name="sstv_receive">Receive SSTV</string>
@@ -134,4 +137,10 @@
     <string name="manual_err_format">Invalid TLE: paste lines 1 and 2 with 69 characters each and the same NORAD number.</string>
     <string name="manual_err_checksum">TLE checksum does not match; check for a copy error.</string>
     <string name="manual_err_name">Enter a name.</string>
+    <string name="mode_any">Any mode</string>
+    <string name="mode_fm">FM</string>
+    <string name="mode_linear">SSB / linear</string>
+    <string name="mode_cw">CW</string>
+    <string name="mode_aprs">APRS / packet</string>
+    <string name="mode_digital">Digital</string>
 </resources>

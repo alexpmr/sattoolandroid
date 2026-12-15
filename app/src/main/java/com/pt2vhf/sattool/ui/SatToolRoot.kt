@@ -65,8 +65,9 @@ fun SatToolRoot(vm: MainViewModel, trackRequest: Int, onTrackHandled: () -> Unit
     }
     val stored by vm.storedSettings.collectAsStateWithLifecycle()
     val current = stored ?: return // still reading settings
-    if (current.callsign.isBlank()) {
-        OnboardingScreen { call -> vm.updateSettings { it.copy(callsign = call) } }
+    // Users of earlier versions already have a callsign and are asked only for the e-mail.
+    if (current.callsign.isBlank() || current.email.isBlank()) {
+        OnboardingScreen(current.callsign) { call, email -> vm.updateSettings { it.copy(callsign = call, email = email) } }
         return
     }
     MainNav(vm, trackRequest, onTrackHandled)

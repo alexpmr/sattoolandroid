@@ -29,7 +29,13 @@ jobs:
         env:
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
-        run: ./gradlew :core:test :app:assembleRelease --stacktrace
+        run: ./gradlew :core:test :app:assembleRelease :app:bundleRelease --stacktrace
+      - name: Upload Play bundle (AAB)
+        if: hashFiles('app/release.jks') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: pt2vhf-sattool-aab
+          path: app/build/outputs/bundle/release/*.aab
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
