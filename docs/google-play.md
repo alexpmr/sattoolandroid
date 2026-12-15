@@ -20,7 +20,10 @@ A cada envio à Play, aumente `versionCode` em `app/build.gradle.kts` (a Play n�
 
 ## Formulários do Play Console
 
-- **Segurança dos dados:** localização aproximada e precisa usadas só no aparelho (não coletadas). Áudio e câmera processados no aparelho (não coletados). Nenhum dado compartilhado. Dados em trânsito com HTTPS. O usuário pode apagar os dados desinstalando o app.
+- **Segurança dos dados:**
+  - **Coletado:** *Informações pessoais › Endereço de e-mail* e *Informações pessoais › IDs do usuário* (o indicativo). Ambos são obrigatórios (o app só abre depois de informados), vão por HTTPS a www.pt2vhf.com e não são compartilhados com terceiros. Finalidades: e-mail = *Comunicações do desenvolvedor*; indicativo = *Funcionalidade do app* (log, ADIF, QRZ.com e lista pública de estações) e *Comunicações do desenvolvedor*. Processamento não é efêmero.
+  - **Não coletado:** localização aproximada e precisa (usadas só no aparelho); áudio e câmera (processados no aparelho).
+  - **Compartilhamento:** nenhum. **Criptografia em trânsito:** sim. **Exclusão:** o usuário pede pelo formulário de contato de www.pt2vhf.com/contato; desinstalar apaga os dados do aparelho.
 - **Classificação de conteúdo:** ferramenta/utilitário, sem conteúdo sensível.
 - **Público-alvo:** 18+ (ou 13+), não direcionado a crianças.
 - **Anúncios:** não contém.

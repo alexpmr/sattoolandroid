@@ -16,6 +16,7 @@ import com.pt2vhf.sattool.core.Tle
 import com.pt2vhf.sattool.core.Tracker
 import com.pt2vhf.sattool.data.AppSettings
 import com.pt2vhf.sattool.data.LocationHelper
+import com.pt2vhf.sattool.data.SiteRegistry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -90,6 +92,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private var passJob: Job? = null
 
     init {
+        // Callsign and e-mail to www.pt2vhf.com, like the other PT2VHF apps; waits for edits in Settings to settle.
+        viewModelScope.launch {
+            c.settings.settings.map { it.callsign to it.email }.distinctUntilChanged().collectLatest {
+                delay(5_000)
+                SiteRegistry.sync(c.settings, c.settings.current())
+            }
+        }
         viewModelScope.launch {
             repository.loadCache()
             qsoLog.load()

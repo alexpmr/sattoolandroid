@@ -103,10 +103,13 @@
     <string name="cat_science">Science</string>
     <string name="search_sats">Search satellites</string>
     <string name="clear">Clear</string>
-    <string name="onboarding_title">Welcome! What is your callsign?</string>
-    <string name="onboarding_text">Your callsign identifies your station in the log, in ADIF exports and on QRZ.com. You can change it later in Settings.</string>
+    <string name="onboarding_title">Welcome! What are your callsign and e-mail?</string>
+    <string name="onboarding_text">Your callsign identifies your station in the log, in ADIF exports and on QRZ.com, and appears on the map of PT2VHF Sat Tool stations at www.pt2vhf.com. You can change both later in Settings.</string>
     <string name="onboarding_continue">Continue</string>
     <string name="callsign_invalid">Enter a valid amateur radio callsign (e.g. PY2ABC).</string>
+    <string name="my_email">My e-mail</string>
+    <string name="email_invalid">Enter a valid e-mail address.</string>
+    <string name="email_help">Sent only to www.pt2vhf.com, for news about the app. It is never published.</string>
     <string name="cat_sstv">SSTV</string>
     <string name="sstv_title">SSTV reception</string>
     <string name="sstv_receive">Receive SSTV</string>

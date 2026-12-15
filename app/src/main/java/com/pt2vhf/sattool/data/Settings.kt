@@ -21,6 +21,8 @@ enum class AimAxis { CAMERA_BACK, PHONE_TOP }
 
 data class AppSettings(
     val callsign: String = "",
+    /** Operator's e-mail, asked on first launch and sent with the callsign to www.pt2vhf.com (never public). */
+    val email: String = "",
     val useGps: Boolean = true,
     val latDeg: Double = -15.7939,   // Brasília (PT2) as a sensible default
     val lonDeg: Double = -47.8828,
@@ -44,6 +46,9 @@ data class AppSettings(
 class SettingsStore(private val context: Context) {
     private object K {
         val callsign = stringPreferencesKey("callsign")
+        val email = stringPreferencesKey("email")
+        val siteRegistered = stringPreferencesKey("site_registered")
+        val siteSeenDay = stringPreferencesKey("site_seen_day")
         val useGps = booleanPreferencesKey("use_gps")
         val lat = doublePreferencesKey("lat")
         val lon = doublePreferencesKey("lon")
@@ -68,6 +73,7 @@ class SettingsStore(private val context: Context) {
         context.dataStore.edit { p ->
             val n = transform(read(p))
             p[K.callsign] = n.callsign
+            p[K.email] = n.email
             p[K.useGps] = n.useGps
             p[K.lat] = n.latDeg
             p[K.lon] = n.lonDeg
@@ -83,6 +89,13 @@ class SettingsStore(private val context: Context) {
         }
     }
 
+    /** "CALL|email" last accepted by the site's register.php; resent only when it changes. */
+    suspend fun siteRegistered(): String = context.dataStore.data.first()[K.siteRegistered] ?: ""
+    suspend fun setSiteRegistered(v: String) { context.dataStore.edit { it[K.siteRegistered] = v } }
+    /** "CALL|yyyy-mm-dd" of the last callsign check-in with update.php (once a day). */
+    suspend fun siteSeenDay(): String = context.dataStore.data.first()[K.siteSeenDay] ?: ""
+    suspend fun setSiteSeenDay(v: String) { context.dataStore.edit { it[K.siteSeenDay] = v } }
+
     suspend fun setLastTleUpdate(millis: Long) {
         context.dataStore.edit { it[K.lastTleUpdate] = millis }
     }
@@ -91,6 +104,7 @@ class SettingsStore(private val context: Context) {
         val d = AppSettings()
         return AppSettings(
             callsign = p[K.callsign] ?: d.callsign,
+            email = p[K.email] ?: d.email,
             useGps = p[K.useGps] ?: d.useGps,
             latDeg = p[K.lat] ?: d.latDeg,
             lonDeg = p[K.lon] ?: d.lonDeg,

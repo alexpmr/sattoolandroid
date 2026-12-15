@@ -58,6 +58,7 @@ fun SettingsScreen(vm: MainViewModel) {
     val tles by vm.repository.tles.collectAsStateWithLifecycle()
 
     var call by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
     var lat by remember { mutableStateOf("") }
     var lon by remember { mutableStateOf("") }
     var alt by remember { mutableStateOf("") }
@@ -68,6 +69,7 @@ fun SettingsScreen(vm: MainViewModel) {
         if (!loaded) {
             val s = st
             call = s.callsign
+            email = s.email
             lat = s.latDeg.toString(); lon = s.lonDeg.toString(); alt = s.altM.roundToInt().toString()
             qrz = s.qrzApiKey
             loaded = true
@@ -90,6 +92,16 @@ fun SettingsScreen(vm: MainViewModel) {
                     label = { Text(stringResource(R.string.my_callsign)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                     isError = !isValidCallsign(call),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
+                )
+                OutlinedTextField(
+                    email, {
+                        email = it.trim()
+                        if (isValidEmail(email)) vm.updateSettings { st -> st.copy(email = email.lowercase()) }
+                    },
+                    label = { Text(stringResource(R.string.my_email)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    isError = !isValidEmail(email),
+                    supportingText = { Text(stringResource(if (isValidEmail(email)) R.string.email_help else R.string.email_invalid)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 )
                 SwitchRow(stringResource(R.string.use_gps), s.useGps) { v -> vm.updateSettings { it.copy(useGps = v) } }
                 Text(
