@@ -27,7 +27,7 @@ jobs:
         env:
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
-        run: ./gradlew :app:assembleDebug :app:assembleRelease --stacktrace
+        run: ./gradlew :app:assembleDebug :app:assembleRelease :app:bundleRelease --stacktrace
       - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
@@ -35,3 +35,12 @@ jobs:
           path: |
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/apk/release/*.apk
+      - name: Upload Play bundle (AAB)
+        if: hashFiles('app/release.jks') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: pt2vhf-sattool-aab
+          path: app/build/outputs/bundle/release/*.aab
+      - name: Warn when the bundle is not signed with the upload key
+        if: hashFiles('app/release.jks') == ''
+        run: echo "::warning::No upload key in secrets; the AAB was not published because Google Play rejects bundles signed with the debug key."

@@ -31,14 +31,14 @@ Implementação própria de SGP4/SDP4 (Vallado et al., *Revisiting Spacetrack Re
 
 ## Compilar
 
-Requer JDK 17 e Android SDK 35.
+Requer JDK 17 e Android SDK 36.
 
 ```
 ./gradlew :core:test          # testes do motor orbital
 ./gradlew :app:assembleDebug  # APK em app/build/outputs/apk/debug
 ```
 
-O GitHub Actions compila e publica o APK em cada push/PR (aba *Actions* › artefato `pt2vhf-sattool-apk`).
+O GitHub Actions compila e publica o APK em cada push/PR (aba *Actions* › artefato `pt2vhf-sattool-apk`) e, com a chave nos secrets, o bundle para a Google Play (artefato `pt2vhf-sattool-aab`). Veja [docs/google-play.md](docs/google-play.md) e a [política de privacidade](PRIVACY.md).
 
 ## Chave de assinatura (para atualizar o app por cima)
 
