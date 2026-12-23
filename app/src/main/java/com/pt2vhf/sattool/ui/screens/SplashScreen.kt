@@ -19,6 +19,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.pt2vhf.sattool.BuildConfig
 import com.pt2vhf.sattool.R
 import com.pt2vhf.sattool.ui.theme.Night
 import kotlinx.coroutines.delay
@@ -41,6 +42,15 @@ fun SplashScreen(onFinished: () -> Unit) {
             contentScale = ContentScale.Fit,
             alignment = Alignment.Center,
             modifier = Modifier.fillMaxSize().systemBarsPadding().padding(bottom = 64.dp),
+        )
+        Text(
+            "v${BuildConfig.VERSION_NAME}",
+            color = Color.White,
+            fontSize = 14.sp,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(bottom = 72.dp),
         )
         Text(
             WEBSITE_LABEL,

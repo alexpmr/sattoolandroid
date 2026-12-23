@@ -42,6 +42,9 @@
     <string name="comment">Comentário</string>
     <string name="save">Salvar</string>
     <string name="cancel">Cancelar</string>
+    <string name="exit_title">Fechar o SAT?</string>
+    <string name="exit_message">O app será fechado. Os alarmes de passagem que você marcou continuam funcionando.</string>
+    <string name="exit_confirm">Fechar</string>
     <string name="axis_camera">Câmera traseira</string>
     <string name="axis_top">Topo do celular</string>
     <string name="no_sensor">Este aparelho não tem sensor de orientação.</string>

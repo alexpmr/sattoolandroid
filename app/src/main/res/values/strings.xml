@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">PT2VHF Sat Tool</string>
+    <!-- Name under the launcher icon: short so it is not cut on the home screen. -->
+    <string name="launcher_label" translatable="false">SAT</string>
+    <string name="exit_title">Close SAT?</string>
+    <string name="exit_message">The app will be closed. Pass alarms you set keep working.</string>
+    <string name="exit_confirm">Close</string>
     <string name="tab_passes">Passes</string>
     <string name="tab_sats">Satellites</string>
     <string name="tab_map">Map</string>
