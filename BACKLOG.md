@@ -15,3 +15,8 @@ Itens mais novos no topo. Cada versão enviada ao Google Play aumenta o `version
 
 - [ ] **Mostrar a versão no splash** (pedido do Alex, 23/12/2026): a tela de abertura deve exibir a
   versão do app (ex.: "v0.5.2"), lida do `versionName` em tempo de execução.
+- [ ] **Checar versão nova assim que o app iniciar** (pedido do Alex, 23/12/2026): ao abrir, consultar se há
+  versão mais nova e avisar o usuário. Hoje o app não faz nenhuma checagem de versão: o único contato com o
+  site é o registro do indicativo (`update.php?product=sat-android&call=…`, uma vez por dia, em
+  `data/SiteRegistry.kt`), que ignora a resposta. Como o app sai só pelo Google Play, o caminho natural é a
+  API In-App Updates do Play (`AppUpdateManager`); alternativa: ler a versão em `update.php?product=sat-android`.
