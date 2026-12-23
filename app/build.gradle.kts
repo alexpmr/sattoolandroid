@@ -78,6 +78,8 @@ dependencies {
     implementation(libs.camera.lifecycle)
     implementation(libs.camera.view)
     implementation(libs.play.app.update.ktx)
+    // app-update pulls an old Fragment; ActivityResult APIs need Fragment 1.3.0+ (lint InvalidFragmentVersionForActivityResult).
+    implementation(libs.androidx.fragment.ktx)
     debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)
 }
