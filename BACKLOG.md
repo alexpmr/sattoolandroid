@@ -13,4 +13,5 @@ Itens mais novos no topo. Cada versão enviada ao Google Play aumenta o `version
 
 ## Pendentes
 
-- (nenhum)
+- [ ] **Mostrar a versão no splash** (pedido do Alex, 23/12/2026): a tela de abertura deve exibir a
+  versão do app (ex.: "v0.5.2"), lida do `versionName` em tempo de execução.
