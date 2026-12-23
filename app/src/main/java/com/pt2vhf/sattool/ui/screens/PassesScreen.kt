@@ -54,6 +54,7 @@ fun PassesScreen(vm: MainViewModel, onOpen: (Int) -> Unit, onSearch: () -> Unit)
     val passes by vm.passes.collectAsStateWithLifecycle()
     val now by vm.now.collectAsStateWithLifecycle()
     val filter by vm.passFilter.collectAsStateWithLifecycle()
+    val mode by vm.passMode.collectAsStateWithLifecycle()
     val refreshing by vm.repository.refreshing.collectAsStateWithLifecycle()
     val tles by vm.repository.tles.collectAsStateWithLifecycle()
     val obs by vm.observer.collectAsStateWithLifecycle()
@@ -72,6 +73,7 @@ fun PassesScreen(vm: MainViewModel, onOpen: (Int) -> Unit, onSearch: () -> Unit)
             }
         }
         CategoryChips(filter, { vm.setPassFilter(it) })
+        com.pt2vhf.sattool.ui.components.ModeChips(mode, { vm.setPassMode(it) }, Modifier.padding(top = 4.dp))
         val list = passes
         when {
             tles.isEmpty() && !refreshing -> EmptyState(stringResource(R.string.no_data_hint))

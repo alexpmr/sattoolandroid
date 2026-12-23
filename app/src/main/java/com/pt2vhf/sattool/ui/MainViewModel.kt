@@ -1,5 +1,8 @@
 package com.pt2vhf.sattool.ui
 
+import com.pt2vhf.sattool.data.ModeClass
+import com.pt2vhf.sattool.data.hasMode
+
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -13,6 +16,7 @@ import com.pt2vhf.sattool.core.Tle
 import com.pt2vhf.sattool.core.Tracker
 import com.pt2vhf.sattool.data.AppSettings
 import com.pt2vhf.sattool.data.LocationHelper
+import com.pt2vhf.sattool.data.SiteRegistry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -21,6 +25,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -74,6 +79,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val _passFilter = MutableStateFlow(FILTER_FAVORITES)
     val passFilter: StateFlow<String> = _passFilter.asStateFlow()
 
+    /** Pass list operating-mode filter; null = any mode. */
+    private val _passMode = MutableStateFlow<ModeClass?>(null)
+    val passMode: StateFlow<ModeClass?> = _passMode.asStateFlow()
+
     private val _passes = MutableStateFlow<List<Pass>?>(null)
     val passes: StateFlow<List<Pass>?> = _passes.asStateFlow()
 
@@ -83,6 +92,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private var passJob: Job? = null
 
     init {
+        // Callsign and e-mail to www.pt2vhf.com, like the other PT2VHF apps; waits for edits in Settings to settle.
+        viewModelScope.launch {
+            c.settings.settings.map { it.callsign to it.email }.distinctUntilChanged().collectLatest {
+                delay(5_000)
+                SiteRegistry.sync(c.settings, c.settings.current())
+            }
+        }
         viewModelScope.launch {
             repository.loadCache()
             qsoLog.load()
@@ -91,16 +107,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             if (!repository.hasData || stale || noCategories) refresh()
         }
         viewModelScope.launch {
-            combine(repository.tles, observer, settings, _passFilter) { t, o, s, f -> Quad(t, o.observer, s, f) }
+            combine(repository.tles, observer, settings, _passFilter, combine(_passMode, repository.transmitters) { m, tx -> m to tx }) { t, o, s, f, mt ->
+                Quad(t, o.observer, s, f, mt.first, mt.second)
+            }
                 .distinctUntilChanged { a, b ->
                     a.tles === b.tles && a.obs == b.obs && a.s.favorites == b.s.favorites &&
-                        a.s.minElevationDeg == b.s.minElevationDeg && a.filter == b.filter
+                        a.s.minElevationDeg == b.s.minElevationDeg && a.filter == b.filter && a.mode == b.mode && a.tx === b.tx
                 }
-                .collect { q -> recomputePasses(q.tles, q.obs, q.s, q.filter) }
+                .collect { q -> recomputePasses(q.tles, q.obs, q.s, q.filter, q.mode) }
         }
     }
 
-    private data class Quad(val tles: List<Tle>, val obs: Observer, val s: AppSettings, val filter: String)
+    private data class Quad(val tles: List<Tle>, val obs: Observer, val s: AppSettings, val filter: String, val mode: ModeClass?, val tx: Any?)
 
     /** Applies a favorites/all/category filter to a TLE list. */
     fun filterTles(tles: List<Tle>, filter: String, favorites: Set<Int>): List<Tle> {
@@ -116,13 +134,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun recomputePasses(tles: List<Tle>, obs: Observer, s: AppSettings, filter: String) {
+    /** Keeps the satellites with an active transmitter in [mode]; null keeps all. */
+    fun filterByMode(tles: List<Tle>, mode: ModeClass?): List<Tle> {
+        if (mode == null) return tles
+        val tx = repository.transmitters.value
+        return tles.filter { t -> tx[t.catalogNumber]?.hasMode(mode) == true }
+    }
+
+    private fun recomputePasses(tles: List<Tle>, obs: Observer, s: AppSettings, filter: String, mode: ModeClass?) {
         passJob?.cancel()
         passJob = viewModelScope.launch {
             _passes.value = null
             val list = withContext(Dispatchers.Default) {
                 val now = System.currentTimeMillis()
-                val sats = filterTles(tles, filter, s.favorites)
+                val sats = filterByMode(filterTles(tles, filter, s.favorites), mode)
                 sats.flatMap { tle ->
                     runCatching { PassPredictor(Tracker(tle), obs).nextPasses(now - 15 * 60_000L, 48.0, s.minElevationDeg) }
                         .getOrDefault(emptyList())
@@ -143,6 +168,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun consumeMessage() { _message.value = null }
 
     fun setPassFilter(f: String) { _passFilter.value = f }
+    fun setPassMode(m: ModeClass?) { _passMode.value = m }
 
     fun onLocationPermissionChanged() {
         locationPermission.value = LocationHelper.hasPermission(getApplication())

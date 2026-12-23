@@ -7,14 +7,14 @@ plugins {
 
 android {
     namespace = "com.pt2vhf.sattool"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.pt2vhf.sattool"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 6
-        versionName = "0.4.2"
+        targetSdk = 36
+        versionCode = 10
+        versionName = "0.5.3"
     }
 
     // Release signing key comes from CI secrets (see README); without them, release falls back to the debug key.
@@ -77,6 +77,9 @@ dependencies {
     implementation(libs.camera.camera2)
     implementation(libs.camera.lifecycle)
     implementation(libs.camera.view)
+    implementation(libs.play.app.update.ktx)
+    // app-update pulls an old Fragment; ActivityResult APIs need Fragment 1.3.0+ (lint InvalidFragmentVersionForActivityResult).
+    implementation(libs.androidx.fragment.ktx)
     debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)
 }

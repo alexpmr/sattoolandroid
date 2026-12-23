@@ -1,6 +1,11 @@
 package com.pt2vhf.sattool.ui
 
+import android.app.Activity
+import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Book
@@ -65,8 +70,9 @@ fun SatToolRoot(vm: MainViewModel, trackRequest: Int, onTrackHandled: () -> Unit
     }
     val stored by vm.storedSettings.collectAsStateWithLifecycle()
     val current = stored ?: return // still reading settings
-    if (current.callsign.isBlank()) {
-        OnboardingScreen { call -> vm.updateSettings { it.copy(callsign = call) } }
+    // Users of earlier versions already have a callsign and are asked only for the e-mail.
+    if (current.callsign.isBlank() || current.email.isBlank()) {
+        OnboardingScreen(current.callsign) { call, email -> vm.updateSettings { it.copy(callsign = call, email = email) } }
         return
     }
     MainNav(vm, trackRequest, onTrackHandled)
@@ -94,6 +100,19 @@ private fun MainNav(vm: MainViewModel, trackRequest: Int, onTrackHandled: () -> 
 
     val backStack by nav.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route
+    // Back on the first screen: ask, then close for good (Android would only send the app to the background).
+    var askExit by remember { mutableStateOf(false) }
+    val activity = LocalContext.current as? Activity
+    BackHandler(enabled = backStack != null && nav.previousBackStackEntry == null) { askExit = true }
+    if (askExit) {
+        AlertDialog(
+            onDismissRequest = { askExit = false },
+            title = { Text(stringResource(R.string.exit_title)) },
+            text = { Text(stringResource(R.string.exit_message)) },
+            confirmButton = { TextButton({ askExit = false; activity?.finishAndRemoveTask() }) { Text(stringResource(R.string.exit_confirm)) } },
+            dismissButton = { TextButton({ askExit = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {

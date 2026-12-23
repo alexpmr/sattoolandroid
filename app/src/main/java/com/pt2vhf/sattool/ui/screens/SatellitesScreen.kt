@@ -60,6 +60,8 @@ fun SatellitesScreen(vm: MainViewModel, onOpen: (Int) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf(com.pt2vhf.sattool.ui.FILTER_ALL) }
     val cats by vm.repository.categories.collectAsStateWithLifecycle()
+    var modeName by rememberSaveable { mutableStateOf<String?>(null) }
+    val mode = modeName?.let { runCatching { com.pt2vhf.sattool.data.ModeClass.valueOf(it) }.getOrNull() }
 
     val trackers = remember(tles) { tles.associate { it.catalogNumber to Tracker(it) } }
     // refresh elevations every 5 s, not every tick
@@ -70,8 +72,10 @@ fun SatellitesScreen(vm: MainViewModel, onOpen: (Int) -> Unit) {
 
     val q = query.trim()
     // A search looks through every satellite, whatever category is selected.
-    val inCategory = remember(tles, filter, settings.favorites, cats, tx) { vm.filterTles(tles, filter, settings.favorites) }
-    val base = if (q.isNotEmpty()) tles else inCategory
+    val inCategory = remember(tles, filter, settings.favorites, cats, tx, mode) {
+        vm.filterByMode(vm.filterTles(tles, filter, settings.favorites), mode)
+    }
+    val base = if (q.isNotEmpty()) vm.filterByMode(tles, mode) else inCategory
     val filtered = base.filter {
         q.isEmpty() || it.name.contains(q, ignoreCase = true) || it.catalogNumber.toString().startsWith(q)
     }.sortedWith(compareByDescending<com.pt2vhf.sattool.core.Tle> { it.catalogNumber in settings.favorites }.thenBy { it.name })
@@ -93,6 +97,7 @@ fun SatellitesScreen(vm: MainViewModel, onOpen: (Int) -> Unit) {
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         )
         CategoryChips(filter, { filter = it; query = "" }, Modifier.padding(top = 8.dp))
+        com.pt2vhf.sattool.ui.components.ModeChips(mode, { modeName = it?.name }, Modifier.padding(top = 4.dp))
         LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
             items(filtered, key = { it.catalogNumber }) { tle ->
                 val fav = tle.catalogNumber in settings.favorites

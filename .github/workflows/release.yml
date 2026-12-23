@@ -14,12 +14,12 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
       - name: Restore signing key
         env:
           SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
@@ -29,7 +29,13 @@ jobs:
         env:
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
-        run: ./gradlew :core:test :app:assembleRelease --stacktrace
+        run: ./gradlew :core:test :app:assembleRelease :app:bundleRelease --stacktrace
+      - name: Upload Play bundle (AAB)
+        if: hashFiles('app/release.jks') != ''
+        uses: actions/upload-artifact@v5
+        with:
+          name: pt2vhf-sattool-aab
+          path: app/build/outputs/bundle/release/*.aab
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
