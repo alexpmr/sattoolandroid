@@ -10,6 +10,14 @@ Cada push/PR roda o workflow *Android CI*; cada branch `release/*` roda *Release
 
 A cada envio à Play, aumente `versionCode` em `app/build.gradle.kts` (a Play não aceita repetir o número).
 
+## Enviar ao Play pelo GitHub Actions
+
+1. Aumente `versionCode` e `versionName` em `app/build.gradle.kts` e escreva as novidades em `docs/play-store/novidades-pt-BR.txt` (1 a 500 caracteres). Mescle na `main`.
+2. Em **Actions → AAB assinado para o Google Play → Run workflow** (branch `main`), escolha a faixa: `internal` (teste interno) ou `alpha` (teste fechado). `nenhuma` só gera o AAB como artefato.
+3. O fluxo testa, compila, assina com a chave de upload dos secrets `SIGNING_*`, confere o pacote (`scripts/check_bundle.sh`: identificador, versão, API 36, permissões) e lança a versão na faixa (`scripts/play_upload.py`). Se o `versionCode` já estiver no Play, só a faixa muda.
+
+O envio usa a conta de serviço `play-publisher@sdr-tool-play.iam.gserviceaccount.com` (projeto `sdr-tool-play`, a mesma do SDR Tool). O GitHub recebe um acesso temporário por OIDC, pelo provedor `sattoolandroid` do pool `github`, que só aceita este repositório (id 1493338945) na branch `main`: não existe arquivo de chave. No Play Console a conta vê este app e só lança em faixas de teste; produção fica bloqueada (também no script). Uma permissão nova no manifesto faz a conferência falhar de propósito: revise a Segurança dos dados no Play Console e atualize a lista em `scripts/check_bundle.sh`.
+
 ## Ficha da loja (sugestão)
 
 - **Nome:** PT2VHF Sat Tool
