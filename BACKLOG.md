@@ -2,6 +2,12 @@
 
 Itens mais novos no topo. Cada versão enviada ao Google Play aumenta o `versionCode`.
 
+## v0.5.4 (versionCode 11), 24/12/2026
+
+- [x] **Envio automático ao Google Play** (pedido do Alex, 24/12/2026): o workflow
+  `play-bundle.yml` assina o AAB e o lança na faixa interna ou no teste fechado pela conta de serviço
+  `play-publisher`, com login OIDC só na `main`; produção bloqueada. Sem mudanças no app.
+
 ## v0.5.3 (versionCode 10), 23/12/2026
 
 - [x] **Versão no splash** (pedido do Alex, 23/12/2026): a tela de abertura mostra "v0.5.3" acima do

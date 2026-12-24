@@ -1,1 +1,1 @@
-Correções e melhorias.
+Versão de manutenção: envio automático ao Google Play, sem mudanças de uso.
