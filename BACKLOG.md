@@ -2,6 +2,16 @@
 
 Itens mais novos no topo. Cada versão enviada ao Google Play aumenta o `versionCode`.
 
+## v0.6.1 (versionCode 13), 25/12/2026
+
+- [x] **Passagem encerrada sai do painel** (pedido do Alex em 25/12/2026: "uma vez que um satélite passou a órbita,
+  não precisa mais mostrá-lo no painel. Deve ser removido em seguida da passagem"). A lista de passagens era filtrada
+  só quando recalculada, então uma passagem já encerrada ficava no topo até o próximo recálculo. Agora a lista é
+  conferida a cada segundo e a passagem sai no instante do LOS (`List<Pass>.notEnded` no `core`, com teste); a
+  passagem em andamento continua até o LOS. O satélite volta com a próxima passagem dele, que já está na lista.
+  A janela de previsão de 48 h é recalculada a cada 6 h com o app aberto. O botão "Relatar à AMSAT" fica no rastreio
+  do satélite e não depende da lista.
+
 ## v0.6.0 (versionCode 12), 25/12/2026
 
 - [x] **Status AMSAT em cada passagem** (sugestão de Daren, 2E0LXY; pedido do Alex em 25/12/2026: "implemente tudo,

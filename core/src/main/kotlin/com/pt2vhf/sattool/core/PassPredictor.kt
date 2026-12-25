@@ -38,6 +38,9 @@ data class Pass(
     }
 }
 
+/** Passes not over yet at [nowMillis]: a pass leaves the list as soon as its LOS is reached. */
+fun List<Pass>.notEnded(nowMillis: Long): List<Pass> = filter { it.losMillis > nowMillis }
+
 /**
  * Finds passes above a minimum elevation by coarse stepping and bisection refinement.
  */
