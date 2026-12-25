@@ -15,6 +15,11 @@ adb emu geo fix -47.88 -15.79 1100
 adb install -r -g "$APK"
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
 adb shell settings put system screen_off_timeout 600000
+# The slow emulator shows "isn't responding" dialogs over the app: hide them and let it settle.
+adb shell settings put global hide_error_dialogs 1
+adb shell settings put secure anr_show_background 0
+adb shell settings put global anr_debugging_mechanism 0
+sleep 45
 
 N=0
 dump() {
@@ -56,7 +61,8 @@ if tap_text "My callsign" || { adb shell input tap 540 1386; true; }; then
   adb shell input text "PY0TEST"
   tap_text "My e-mail"; adb shell input text "test@example.org"
   adb shell input keyevent 111
-  tap_text "Continue"
+  sleep 2
+  tap_text "Continue" scroll
 fi
 sleep 25   # first download of orbital elements and SatNOGS frequencies
 adb exec-out screencap -p > out/01-home.png
