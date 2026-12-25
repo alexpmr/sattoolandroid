@@ -129,6 +129,8 @@ fun SettingsScreen(vm: MainViewModel) {
                 Text(stringResource(R.string.passes_settings), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.min_elevation, s.minElevationDeg.roundToInt()))
                 Slider(s.minElevationDeg.toFloat(), { v -> vm.updateSettings { it.copy(minElevationDeg = v.roundToInt().toDouble()) } }, valueRange = 0f..45f)
+                SwitchRow(stringResource(R.string.hide_not_heard), s.hideNotHeard) { v -> vm.updateSettings { it.copy(hideNotHeard = v) } }
+                Text(stringResource(R.string.hide_not_heard_help), color = TextDim, fontSize = 12.sp)
             }
             Panel {
                 Text(stringResource(R.string.alarms), style = MaterialTheme.typography.titleMedium)
@@ -170,6 +172,10 @@ fun SettingsScreen(vm: MainViewModel) {
                 Text(stringResource(R.string.about), style = MaterialTheme.typography.titleMedium)
                 Text("PT2VHF Sat Tool for Android ${BuildConfig.VERSION_NAME}", fontSize = 13.sp)
                 Text(stringResource(R.string.about_text), color = TextDim, fontSize = 12.sp)
+                Text(stringResource(R.string.amsat_credit), color = TextDim, fontSize = 12.sp)
+                OutlinedButton(onClick = {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://status.amsat.org")))
+                }) { Text("status.amsat.org") }
                 OutlinedButton(onClick = {
                     context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(WEBSITE_URL)))
                 }) { Text(WEBSITE_LABEL) }

@@ -28,6 +28,7 @@ import com.pt2vhf.sattool.core.Observer
 import com.pt2vhf.sattool.core.Pass
 import com.pt2vhf.sattool.core.PassPredictor
 import com.pt2vhf.sattool.core.Tracker
+import com.pt2vhf.sattool.data.AmsatRules
 import com.pt2vhf.sattool.data.LocationHelper
 import java.text.DateFormat
 import java.util.Date
@@ -52,8 +53,11 @@ object PassAlarmScheduler {
         val loc = if (s.useGps) LocationHelper.lastKnown(context) else null
         val obs = if (loc != null) Observer(loc.latitude, loc.longitude, loc.altitude) else Observer(s.latDeg, s.lonDeg, s.altM)
         val now = System.currentTimeMillis()
+        // Option "hide Not Heard": no alarm for satellites AMSAT lists only as not heard in the last 24 h.
+        val amsat = if (s.hideNotHeard) { c.amsat.refreshIfOlder(30 * 60_000L); c.amsat.snapshot.value } else null
         val passes = c.repository.tles.value
             .filter { it.catalogNumber in s.favorites }
+            .filterNot { AmsatRules.hide(s.hideNotHeard, amsat, it.catalogNumber, it.name, now) }
             .flatMap { tle ->
                 runCatching { PassPredictor(Tracker(tle), obs).nextPasses(now, 24.0, s.alarmMinElevationDeg) }.getOrDefault(emptyList())
             }

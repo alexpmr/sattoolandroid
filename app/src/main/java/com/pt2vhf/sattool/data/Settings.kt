@@ -36,6 +36,8 @@ data class AppSettings(
     val qrzApiKey: String = "",
     /** Chosen transmitter (SatNOGS uuid) per NORAD id. */
     val selectedTx: Map<Int, String> = emptyMap(),
+    /** Hide passes (and skip alarms) of satellites AMSAT lists only as "Not Heard" in the last 24 h. Off by default. */
+    val hideNotHeard: Boolean = false,
 ) {
     companion object {
         /** ISS, SO-50, AO-7, RS-44, AO-27, IO-117 (GreenCube), PO-101 (Diwata-2) */
@@ -62,6 +64,7 @@ class SettingsStore(private val context: Context) {
         val qrzKey = stringPreferencesKey("qrz_key")
         val selectedTx = stringSetPreferencesKey("selected_tx")
         val lastTleUpdate = longPreferencesKey("last_tle_update")
+        val hideNotHeard = booleanPreferencesKey("hide_not_heard")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { read(it) }
@@ -86,6 +89,7 @@ class SettingsStore(private val context: Context) {
             p[K.aimAxis] = n.aimAxis.name
             p[K.qrzKey] = n.qrzApiKey
             p[K.selectedTx] = n.selectedTx.map { (k, v) -> "$k=$v" }.toSet()
+            p[K.hideNotHeard] = n.hideNotHeard
         }
     }
 
@@ -120,6 +124,7 @@ class SettingsStore(private val context: Context) {
                 val i = it.indexOf('=')
                 if (i > 0) it.substring(0, i).toIntOrNull()?.let { k -> k to it.substring(i + 1) } else null
             }?.toMap() ?: d.selectedTx,
+            hideNotHeard = p[K.hideNotHeard] ?: d.hideNotHeard,
         )
     }
 }
