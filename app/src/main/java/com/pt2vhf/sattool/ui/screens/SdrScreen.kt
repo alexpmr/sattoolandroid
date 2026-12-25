@@ -447,7 +447,7 @@ private fun TransmitterPicker(list: List<Transmitter>, current: Transmitter, onP
 
 /** Spectrum line and waterfall of the 48 kHz around the channel; the receiver keeps the signal in the middle. */
 @Composable
-private fun SpectrumView(frame: ReceiverFrame?, mode: SdrMode) {
+internal fun SpectrumView(frame: ReceiverFrame?, mode: SdrMode) {
     val waterfall = remember { Waterfall(COLUMNS, ROWS) }
     var version by remember { mutableIntStateOf(0) }
     var line by remember { mutableStateOf<FloatArray?>(null) }
