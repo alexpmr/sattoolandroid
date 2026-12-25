@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -41,6 +42,9 @@ import com.pt2vhf.sattool.core.Pass
 import com.pt2vhf.sattool.core.PassPredictor
 import com.pt2vhf.sattool.core.SatPosition
 import com.pt2vhf.sattool.core.Tracker
+import com.pt2vhf.sattool.core.sdr.SdrMode
+import com.pt2vhf.sattool.container
+import com.pt2vhf.sattool.sdr.SdrStatus
 import com.pt2vhf.sattool.data.Transmitter
 import com.pt2vhf.sattool.data.selectFor
 import com.pt2vhf.sattool.ui.MainViewModel
@@ -96,9 +100,9 @@ fun TrackScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onPoint: () -
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (pos != null) LivePanel(pos, pass, now)
-            ModeSelector(transmitters, settings.selectedTx[norad], pos?.rangeRateKmS ?: 0.0, onSelect = null)
+            // 1. The satellite in the sky, to point the antenna
             Panel {
+                if (pos != null) PointingRows(pos, pass, now)
                 val track = pass?.track.orEmpty()
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     PolarPlot(track, pos?.let { it.azimuthDeg to it.elevationDeg }, Modifier.fillMaxWidth(0.85f))
@@ -111,6 +115,12 @@ fun TrackScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onPoint: () -
                     )
                 }
             }
+            // 2. Frequencies with Doppler
+            ModeSelector(transmitters, settings.selectedTx[norad], pos?.rangeRateKmS ?: 0.0, onSelect = null)
+            // 3. Waterfall of the RTL-SDR receiver (live while it is on for this satellite)
+            WaterfallPanel(norad, onSdr)
+            // 4. The rest
+            if (pos != null) LivePanel(pos)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Button(onClick = onPoint, modifier = Modifier.weight(1f)) {
                     Icon(Icons.Filled.Explore, null)
@@ -120,10 +130,6 @@ fun TrackScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onPoint: () -
                     Icon(Icons.Filled.Edit, null)
                     Text(" " + stringResource(R.string.log_qso))
                 }
-            }
-            Button(onClick = onSdr, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Filled.Radio, null)
-                Text(" " + stringResource(R.string.sdr_listen))
             }
             val hasSstv = transmitters.any { it.isSstv }
             if (hasSstv) {
@@ -156,22 +162,26 @@ fun TrackScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onPoint: () -
 }
 
 @Composable
-private fun LivePanel(pos: SatPosition, pass: Pass?, now: Long) {
+private fun PointingRows(pos: SatPosition, pass: Pass?, now: Long) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (pos.aboveHorizon) Chip(stringResource(R.string.in_view), Signal) else Chip(stringResource(R.string.below_horizon), TextDim)
+        Chip(stringResource(if (pos.sunlit) R.string.sunlit else R.string.eclipsed), if (pos.sunlit) Amber else Sky)
+        Box(Modifier.weight(1f))
+        pass?.let {
+            val txt = if (now < it.aosMillis) "AOS −" + Fmt.countdown(it.aosMillis - now)
+            else "LOS −" + Fmt.countdown(it.losMillis - now)
+            Text(txt, fontFamily = Mono, color = Amber)
+        }
+    }
+    Row(Modifier.fillMaxWidth()) {
+        Readout("Az", Fmt.deg(pos.azimuthDeg) + " " + Fmt.compass(pos.azimuthDeg), Modifier.weight(1f))
+        Readout("El", Fmt.deg(pos.elevationDeg), Modifier.weight(1f), valueColor = if (pos.aboveHorizon) Signal else Color0)
+    }
+}
+
+@Composable
+private fun LivePanel(pos: SatPosition) {
     Panel {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (pos.aboveHorizon) Chip(stringResource(R.string.in_view), Signal) else Chip(stringResource(R.string.below_horizon), TextDim)
-            Chip(stringResource(if (pos.sunlit) R.string.sunlit else R.string.eclipsed), if (pos.sunlit) Amber else Sky)
-            Box(Modifier.weight(1f))
-            pass?.let {
-                val txt = if (now < it.aosMillis) "AOS −" + Fmt.countdown(it.aosMillis - now)
-                else "LOS −" + Fmt.countdown(it.losMillis - now)
-                Text(txt, fontFamily = Mono, color = Amber)
-            }
-        }
-        Row(Modifier.fillMaxWidth()) {
-            Readout("Az", Fmt.deg(pos.azimuthDeg) + " " + Fmt.compass(pos.azimuthDeg), Modifier.weight(1f))
-            Readout("El", Fmt.deg(pos.elevationDeg), Modifier.weight(1f), valueColor = if (pos.aboveHorizon) Signal else Color0)
-        }
         Row(Modifier.fillMaxWidth()) {
             Readout(stringResource(R.string.range), Fmt.km(pos.rangeKm), Modifier.weight(1f))
             Readout(stringResource(R.string.range_rate), Fmt.kmS(pos.rangeRateKmS), Modifier.weight(1f))
@@ -179,6 +189,27 @@ private fun LivePanel(pos: SatPosition, pass: Pass?, now: Long) {
         Row(Modifier.fillMaxWidth()) {
             Readout(stringResource(R.string.altitude), Fmt.km(pos.altKm), Modifier.weight(1f))
             Readout(stringResource(R.string.subpoint), Fmt.latLon(pos.latDeg, pos.lonDeg), Modifier.weight(1f))
+        }
+    }
+}
+
+/** Live waterfall of the RTL-SDR when it is receiving this satellite; otherwise the button that opens the receiver. */
+@Composable
+private fun WaterfallPanel(norad: Int, onSdr: () -> Unit) {
+    val sdr = LocalContext.current.container.sdr
+    val state by sdr.state.collectAsStateWithLifecycle()
+    val frame = state.frame.takeIf { state.norad == norad && state.status == SdrStatus.ON }
+    Panel {
+        if (frame != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.sdr_spectrum), style = MaterialTheme.typography.labelSmall, color = TextDim, modifier = Modifier.weight(1f))
+                Text("%.0f dBFS".format(frame.levelDb), fontFamily = Mono, fontSize = 12.sp, color = if (frame.squelchOpen) Signal else TextDim)
+            }
+            SpectrumView(frame, sdr.mode ?: SdrMode.FM)
+        }
+        Button(onClick = onSdr, modifier = Modifier.fillMaxWidth()) {
+            Icon(Icons.Filled.Radio, null)
+            Text(" " + stringResource(R.string.sdr_listen))
         }
     }
 }

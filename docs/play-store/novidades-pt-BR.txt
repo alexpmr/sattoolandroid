@@ -1,1 +1,1 @@
-Telas reorganizadas: no receptor RTL-SDR, a frequência fica no topo, o espectro e o waterfall logo abaixo, e a correção de Doppler depois do waterfall. Na tela do satélite, os dados da passagem vêm primeiro e o status AMSAT foi para o fim.
+Telas reorganizadas. Satélite: primeiro o céu para apontar a antena, depois as frequências, o waterfall do RTL-SDR (ao vivo com o receptor ligado) e o resto, com o status AMSAT no fim. Receptor RTL-SDR: frequência no topo, waterfall logo abaixo e a correção de Doppler depois.

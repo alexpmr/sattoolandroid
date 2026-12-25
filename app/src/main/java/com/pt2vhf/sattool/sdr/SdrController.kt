@@ -90,6 +90,9 @@ class SdrController {
         )
     }
 
+    /** Demodulator of the running receiver, for the waterfall on the satellite screen. */
+    val mode get() = receiver?.controls?.mode
+
     fun update(controls: ReceiverControls) {
         receiver?.controls = controls
     }
