@@ -60,4 +60,15 @@ class PassAndDopplerTest {
         assertTrue(rec.contains("<BAND:4>70cm"))
         assertTrue(rec.contains("<BAND_RX:2>2m"))
     }
+
+    @Test
+    fun endedPassesLeaveTheListAtLos() {
+        val passes = PassPredictor(Tracker(iss), brasilia).nextPasses(iss.epochMillis, hours = 24.0)
+        val first = passes.first()
+        // During the pass it stays; at LOS it is gone and the next pass of the same satellite remains.
+        assertEquals(passes, passes.notEnded(first.aosMillis + 1_000L))
+        assertEquals(passes, passes.notEnded(first.losMillis - 1L))
+        assertEquals(passes.drop(1), passes.notEnded(first.losMillis))
+        assertTrue(passes.notEnded(passes.last().losMillis).isEmpty())
+    }
 }

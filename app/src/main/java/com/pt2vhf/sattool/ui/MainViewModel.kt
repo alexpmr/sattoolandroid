@@ -14,6 +14,7 @@ import com.pt2vhf.sattool.core.PassPredictor
 import com.pt2vhf.sattool.core.Qso
 import com.pt2vhf.sattool.core.Tle
 import com.pt2vhf.sattool.core.Tracker
+import com.pt2vhf.sattool.core.notEnded
 import com.pt2vhf.sattool.data.AppSettings
 import com.pt2vhf.sattool.data.AmsatRules
 import com.pt2vhf.sattool.data.AmsatSnapshot
@@ -33,6 +34,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -89,10 +91,30 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val passMode: StateFlow<ModeClass?> = _passMode.asStateFlow()
 
     private val _passes = MutableStateFlow<List<Pass>?>(null)
-    /** Predicted passes, without the satellites hidden by the AMSAT "Not Heard" option. */
+
+    /** Re-checked every second, so a pass leaves the list right at its LOS (also after the phone slept). */
+    private fun dropEnded(list: List<Pass>?) = flow {
+        if (list == null) { emit(null); return@flow }
+        var left = list
+        while (true) {
+            val now = System.currentTimeMillis()
+            left = left.notEnded(now)
+            emit(left)
+            if (left.isEmpty()) break
+            delay(1_000L)
+        }
+    }.distinctUntilChanged { a, b -> a?.size == b?.size }
+
+    /**
+     * Predicted passes that are not over yet, without the satellites hidden by the AMSAT "Not Heard" option.
+     * A pass disappears at LOS; the satellite comes back with its next pass, already further down the list.
+     */
     val passes: StateFlow<List<Pass>?> = combine(_passes, amsat.snapshot, settings) { list, snap, s ->
         list?.filterNot { AmsatRules.hide(s.hideNotHeard, snap, it.catalogNumber, it.satName) }
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    }.flatMapLatest { dropEnded(it) }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Bumped every 6 h so the 48 h prediction window keeps moving forward while the app stays open. */
+    private val horizonTick = MutableStateFlow(0)
 
     /** Status badge of a satellite from the last AMSAT copy (null = not in AMSAT's list or no data yet). */
     fun amsatBadge(snap: AmsatSnapshot?, norad: Int, name: String, s: AppSettings): AmsatBadge? =
@@ -126,18 +148,26 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             if (!repository.hasData || stale || noCategories) refresh()
         }
         viewModelScope.launch {
-            combine(repository.tles, observer, settings, _passFilter, combine(_passMode, repository.transmitters) { m, tx -> m to tx }) { t, o, s, f, mt ->
-                Quad(t, o.observer, s, f, mt.first, mt.second)
+            while (true) {
+                delay(6 * 3_600_000L)
+                horizonTick.value++
+            }
+        }
+        viewModelScope.launch {
+            val modeTx = combine(_passMode, repository.transmitters, horizonTick) { m, tx, h -> Triple(m, tx, h) }
+            combine(repository.tles, observer, settings, _passFilter, modeTx) { t, o, s, f, mt ->
+                Quad(t, o.observer, s, f, mt.first, mt.second, mt.third)
             }
                 .distinctUntilChanged { a, b ->
                     a.tles === b.tles && a.obs == b.obs && a.s.favorites == b.s.favorites &&
-                        a.s.minElevationDeg == b.s.minElevationDeg && a.filter == b.filter && a.mode == b.mode && a.tx === b.tx
+                        a.s.minElevationDeg == b.s.minElevationDeg && a.filter == b.filter && a.mode == b.mode && a.tx === b.tx &&
+                        a.horizon == b.horizon
                 }
                 .collect { q -> recomputePasses(q.tles, q.obs, q.s, q.filter, q.mode) }
         }
     }
 
-    private data class Quad(val tles: List<Tle>, val obs: Observer, val s: AppSettings, val filter: String, val mode: ModeClass?, val tx: Any?)
+    private data class Quad(val tles: List<Tle>, val obs: Observer, val s: AppSettings, val filter: String, val mode: ModeClass?, val tx: Any?, val horizon: Int)
 
     /** Applies a favorites/all/category filter to a TLE list. */
     fun filterTles(tles: List<Tle>, filter: String, favorites: Set<Int>): List<Tle> {
@@ -170,7 +200,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 sats.flatMap { tle ->
                     runCatching { PassPredictor(Tracker(tle), obs).nextPasses(now - 15 * 60_000L, 48.0, s.minElevationDeg) }
                         .getOrDefault(emptyList())
-                }.filter { it.losMillis > now }.sortedBy { it.aosMillis }
+                }.notEnded(now).sortedBy { it.aosMillis }
             }
             _passes.value = list
         }
