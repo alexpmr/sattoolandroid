@@ -15,6 +15,8 @@ android {
         targetSdk = 36
         versionCode = 14
         versionName = "0.7.0"
+        // Day this build was generated (Brasília time), shown in parentheses next to the version.
+        buildConfigField("String", "BUILD_DATE", "\"${java.time.LocalDate.now(java.time.ZoneOffset.ofHours(-3))}\"")
     }
 
     // Release signing key comes from CI secrets (see README); without them, release falls back to the debug key.
