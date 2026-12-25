@@ -95,7 +95,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Re-checked every second, so a pass leaves the list right at its LOS (also after the phone slept). */
     private fun dropEnded(list: List<Pass>?) = flow {
         if (list == null) { emit(null); return@flow }
-        var left = list
+        var left: List<Pass> = list
         while (true) {
             val now = System.currentTimeMillis()
             left = left.notEnded(now)
