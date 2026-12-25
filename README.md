@@ -20,7 +20,7 @@ Satellite tracking for radio amateurs (English UI included; the app follows the 
 - Localização por GPS ou manual; padrão: Brasília (PT2).
 
 - **SSTV**: recepção pelo microfone com decodificador próprio (PD50–PD240, Robot 36, Martin, Scottie), detecção automática pelo VIS, imagens salvas em Imagens/PT2VHF. Filtro “SSTV” mostra os satélites com esse modo.
-- **Receptor RTL-SDR**: escuta o downlink do satélite selecionado com um dongle RTL-SDR no USB (OTG, pelo app gratuito SDR driver) ou por um servidor rtl_tcp, com correção de Doppler contínua, FM/USB/LSB/CW/AM, squelch, ganho, ppm, bias-T e espectro com waterfall. Modo Demonstração sem hardware.
+- **Receptor RTL-SDR**: escuta o downlink do satélite selecionado com um dongle RTL-SDR no USB (OTG, pelo app gratuito SDR driver) ou por um servidor rtl_tcp, com correção de Doppler contínua, FM/USB/LSB/CW/AM, squelch, ganho, ppm, bias-T e espectro com waterfall. Modo Demonstração sem hardware. Continua com a tela apagada (notificação com Desligar) e alimenta o decodificador SSTV com o próprio áudio.
 - **Filtro por modo** (Satélites e Passagens): FM, SSB/linear, CW, APRS/packet, digital e SSTV, a partir dos transmissores ativos do SatNOGS.
 - **Realidade aumentada**: no apontamento, a câmera mostra o satélite, a trilha da passagem, o horizonte e os pontos cardeais.
 

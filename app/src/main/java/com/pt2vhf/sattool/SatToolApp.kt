@@ -31,6 +31,9 @@ class SatToolApp : Application() {
         Configuration.getInstance().osmdroidBasePath = cacheDir
         Configuration.getInstance().osmdroidTileCache = java.io.File(cacheDir, "tiles")
         createChannels()
+        container.sdr.onActive = { active, title ->
+            if (active) com.pt2vhf.sattool.sdr.SdrService.start(this, title) else com.pt2vhf.sattool.sdr.SdrService.stop(this)
+        }
         RefreshWorker.schedulePeriodic(this)
     }
 

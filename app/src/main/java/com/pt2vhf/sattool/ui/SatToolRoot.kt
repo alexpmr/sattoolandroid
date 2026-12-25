@@ -160,7 +160,8 @@ private fun MainNav(vm: MainViewModel, trackRequest: Int, onTrackHandled: () -> 
                     onSdr = { nav.navigate("sdr/$norad") })
             }
             composable("sdr/{norad}", arguments = listOf(navArgument("norad") { type = NavType.IntType })) {
-                SdrScreen(vm, it.arguments?.getInt("norad") ?: 0, onBack = { nav.popBackStack() })
+                val norad = it.arguments?.getInt("norad") ?: 0
+                SdrScreen(vm, norad, onBack = { nav.popBackStack() }, onSstv = { nav.navigate("sstv/$norad") })
             }
             composable("sstv/{norad}", arguments = listOf(navArgument("norad") { type = NavType.IntType })) {
                 SstvScreen(vm, it.arguments?.getInt("norad") ?: 0, onBack = { nav.popBackStack() })

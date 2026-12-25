@@ -44,12 +44,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    override fun onStop() {
-        super.onStop()
-        // No background receiving: the RTL-SDR stops (and frees the dongle) when the app leaves the screen.
-        if (!isChangingConfigurations) container.sdr.stop()
-    }
-
     override fun onResume() {
         super.onResume()
         checkForUpdate(resumeOnly = true)

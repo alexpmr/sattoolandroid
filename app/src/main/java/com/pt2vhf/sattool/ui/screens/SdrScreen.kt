@@ -23,6 +23,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.AlertDialog
@@ -101,7 +102,7 @@ import kotlin.math.roundToInt
 
 /** Listens to the selected satellite with an RTL-SDR dongle, following the Doppler shift during the pass. */
 @Composable
-fun SdrScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit) {
+fun SdrScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onSstv: () -> Unit = {}) {
     val context = LocalContext.current
     val sdr = context.container.sdr
     val tles by vm.repository.tles.collectAsStateWithLifecycle()
@@ -199,7 +200,7 @@ fun SdrScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit) {
         }
     }
 
-    // Screen stays on while this screen is open; the receiver itself stops when the app leaves the foreground.
+    // Screen stays on while this screen is open; with the screen off, the foreground service keeps the receiver going.
     DisposableEffect(Unit) {
         val window = (context as? Activity)?.window
         window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -241,6 +242,13 @@ fun SdrScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit) {
                 ) {
                     Icon(if (running) Icons.Filled.Stop else Icons.Filled.PlayArrow, null)
                     Text(" " + stringResource(if (running) R.string.sdr_stop else R.string.sdr_start))
+                }
+                if (running) {
+                    OutlinedButton(onClick = onSstv, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Filled.Image, null)
+                        Text(" " + stringResource(R.string.sdr_sstv))
+                    }
+                    Text(stringResource(R.string.sdr_background), color = TextDim, fontSize = 12.sp)
                 }
             }
 

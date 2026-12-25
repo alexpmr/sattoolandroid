@@ -35,6 +35,16 @@ class SdrController {
     val state: StateFlow<SdrState> = _state.asStateFlow()
     private var receiver: SatReceiver? = null
 
+    /** Demodulated audio before volume and squelch, 48 kHz; for the SSTV decoder. */
+    var audioTap: ((FloatArray, Int) -> Unit)? = null
+        set(value) {
+            field = value
+            receiver?.audioTap = value
+        }
+
+    /** Told when reception starts (true) and ends (false); the app keeps a foreground service meanwhile. */
+    var onActive: ((active: Boolean, title: String?) -> Unit)? = null
+
     /** Marks a USB request in progress (the driver app is asking for the dongle). */
     fun starting(norad: Int) {
         stop()
@@ -63,12 +73,17 @@ class SdrController {
             sink = sink,
             onFrame = { f -> _state.update { if (it.norad == norad) it.copy(frame = f) else it } },
         )
+        rx.audioTap = audioTap
         receiver = rx
         _state.value = SdrState(SdrStatus.STARTING, norad, device = device)
+        onActive?.invoke(true, tle.name)
         rx.start(
             onStarted = { _state.update { if (it.norad == norad) it.copy(status = SdrStatus.ON) else it } },
             onError = { e ->
-                if (receiver === rx) receiver = null
+                if (receiver === rx) {
+                    receiver = null
+                    onActive?.invoke(false, null)
+                }
                 _state.update { if (it.norad == norad) it.copy(status = SdrStatus.ERROR, error = e, frame = null) else it }
             },
             prepareThread = { Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO) },
@@ -81,6 +96,7 @@ class SdrController {
 
     fun stop() {
         receiver?.close()
+        if (receiver != null) onActive?.invoke(false, null)
         receiver = null
         _state.update { SdrState(SdrStatus.OFF, it.norad) }
     }

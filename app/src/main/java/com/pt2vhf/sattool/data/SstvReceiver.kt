@@ -10,7 +10,12 @@ import android.media.MediaRecorder
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import com.pt2vhf.sattool.core.sdr.AUDIO_RATE
 import com.pt2vhf.sattool.core.sstv.SstvDecoder
+import com.pt2vhf.sattool.sdr.SdrController
+import com.pt2vhf.sattool.sdr.SdrStatus
+import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.TimeUnit
 import com.pt2vhf.sattool.core.sstv.SstvMode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -32,6 +37,8 @@ data class SstvStatus(
     val progress: Double = 0.0,
     val frequency: Double = 0.0,
     val level: Double = 0.0,
+    /** Decoding the RTL-SDR audio instead of the microphone. */
+    val fromSdr: Boolean = false,
 )
 
 /** Receives SSTV from the microphone (hold the phone near the radio speaker, or use a cable). */
@@ -87,6 +94,34 @@ class SstvReceiver(private val context: Context) {
             } finally {
                 rec.stop()
                 rec.release()
+                dec.stop()
+                decoder = null
+                _status.value = SstvStatus()
+            }
+        }
+    }
+
+    /** Decodes the audio the RTL-SDR receiver demodulates (48 kHz, before volume and squelch). */
+    fun startSdr(sdr: SdrController) {
+        if (job?.isActive == true) return
+        job = scope.launch {
+            val queue = ArrayBlockingQueue<FloatArray>(128)
+            sdr.audioTap = { buf, n -> queue.offer(buf.copyOf(n)) }
+            val dec = SstvDecoder(AUDIO_RATE, listener)
+            decoder = dec
+            _status.value = SstvStatus(running = true, fromSdr = true)
+            try {
+                while (isActive) {
+                    val block = queue.poll(200, TimeUnit.MILLISECONDS)
+                    if (block == null) {
+                        if (sdr.state.value.status != SdrStatus.ON && sdr.state.value.status != SdrStatus.STARTING) break
+                        continue
+                    }
+                    dec.process(block, block.size)
+                    _status.value = SstvStatus(true, dec.mode?.name, dec.progress, dec.lastFrequency, dec.level, fromSdr = true)
+                }
+            } finally {
+                sdr.audioTap = null
                 dec.stop()
                 decoder = null
                 _status.value = SstvStatus()
