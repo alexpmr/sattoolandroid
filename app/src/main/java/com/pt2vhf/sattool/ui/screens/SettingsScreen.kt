@@ -35,7 +35,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.pt2vhf.sattool.BuildConfig
 import com.pt2vhf.sattool.R
 import com.pt2vhf.sattool.container
 import com.pt2vhf.sattool.core.Maidenhead
@@ -43,6 +42,7 @@ import com.pt2vhf.sattool.ui.MainViewModel
 import com.pt2vhf.sattool.ui.components.Fmt
 import com.pt2vhf.sattool.ui.components.Panel
 import com.pt2vhf.sattool.ui.components.ScreenHeader
+import com.pt2vhf.sattool.ui.components.versionWithDate
 import com.pt2vhf.sattool.ui.theme.TextDim
 import java.text.DateFormat
 import java.util.Date
@@ -170,7 +170,7 @@ fun SettingsScreen(vm: MainViewModel) {
             }
             Panel {
                 Text(stringResource(R.string.about), style = MaterialTheme.typography.titleMedium)
-                Text("PT2VHF Sat Tool for Android ${BuildConfig.VERSION_NAME}", fontSize = 13.sp)
+                Text(versionWithDate("PT2VHF Sat Tool for Android ", 11.sp), fontSize = 13.sp)
                 Text(stringResource(R.string.about_text), color = TextDim, fontSize = 12.sp)
                 Text(stringResource(R.string.amsat_credit), color = TextDim, fontSize = 12.sp)
                 OutlinedButton(onClick = {

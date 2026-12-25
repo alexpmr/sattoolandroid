@@ -1,3 +1,6 @@
+import java.time.LocalDate
+import java.time.ZoneOffset
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -13,8 +16,10 @@ android {
         applicationId = "com.pt2vhf.sattool"
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
-        versionName = "0.7.0"
+        versionCode = 15
+        versionName = "0.7.1"
+        // Day this build was generated (Brasília time), shown in parentheses next to the version.
+        buildConfigField("String", "BUILD_DATE", "\"${LocalDate.now(ZoneOffset.ofHours(-3))}\"")
     }
 
     // Release signing key comes from CI secrets (see README); without them, release falls back to the debug key.
