@@ -2,6 +2,25 @@
 
 Itens mais novos no topo. Cada versão enviada ao Google Play aumenta o `versionCode`.
 
+## v0.7.0 (versionCode 14), 25/12/2026
+
+- [x] **Escutar o satélite com RTL-SDR** (pedido do Alex em 25/12/2026: "usar um RTL-SDR conectado ao celular para
+  escutar o sat selecionado, fazendo ajuste de Doppler e tudo"). Botão **Escutar com RTL-SDR** no rastreio:
+  - Fontes: dongle no USB (OTG) pelo app gratuito **SDR driver** (Signalware, `marto.rtl_tcp_andro`, intent
+    `iqsrc://`, como no SDR Tool), servidor **rtl_tcp** na rede, ou **Demonstração** (portadora simulada com o
+    Doppler real do satélite). Nenhuma permissão nova no app: quem abre o USB é o driver.
+  - Doppler contínuo: o dongle fica parado numa frequência durante a passagem e o canal anda dentro da captura a
+    cada 20 ms, pela velocidade radial do SGP4. Correção liga/desliga, ajuste fino (±100 Hz/±1 kHz) e, em
+    transponder linear, a posição dentro da faixa.
+  - Demodulação FM (satélite, ±8 kHz), USB, LSB, CW e AM, escolhida pelo modo do SatNOGS; volume, squelch
+    automático/aberto/manual, ganho de RF (AGC ou os 29 passos do R820T), correção em ppm do dongle e bias-T.
+  - Espectro e waterfall de ±20 kHz em volta do canal: com o Doppler certo, o sinal fica parado no meio.
+  - A tela mantém a tela acesa; a recepção para (e solta o dongle) quando o app sai da tela. Não há recepção em
+    segundo plano (precisaria de serviço em primeiro plano e permissão nova).
+  - DSP adaptado do SDR Tool (alexpmr/sdr-android, do próprio Alex). Testes do motor (`SatReceiverTest`,
+    `RtlTcpSourceTest`) só por simulação: passagem real da ISS em volta do TCA, varredura de ±10 kHz, tom de USB
+    sem deriva, squelch e comandos rtl_tcp num servidor de teste. **Não testado com dongle de verdade.**
+- [ ] Próximos: usar o áudio do SDR como entrada do SSTV; recepção com a tela apagada (serviço em primeiro plano).
 ## v0.6.1 (versionCode 13), 25/12/2026
 
 - [x] **Passagem encerrada sai do painel** (pedido do Alex em 25/12/2026: "uma vez que um satélite passou a órbita,

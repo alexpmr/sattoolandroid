@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.Button
@@ -58,7 +59,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-fun TrackScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onPoint: () -> Unit, onSstv: () -> Unit) {
+fun TrackScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onPoint: () -> Unit, onSstv: () -> Unit, onSdr: () -> Unit = {}) {
     val tles by vm.repository.tles.collectAsStateWithLifecycle()
     val txMap by vm.repository.transmitters.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
@@ -120,6 +121,10 @@ fun TrackScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onPoint: () -
                     Icon(Icons.Filled.Edit, null)
                     Text(" " + stringResource(R.string.log_qso))
                 }
+            }
+            Button(onClick = onSdr, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Filled.Radio, null)
+                Text(" " + stringResource(R.string.sdr_listen))
             }
             val hasSstv = transmitters.any { it.isSstv }
             if (hasSstv) {
