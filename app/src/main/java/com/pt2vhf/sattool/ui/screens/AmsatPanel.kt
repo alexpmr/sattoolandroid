@@ -81,6 +81,13 @@ fun AmsatPanel(vm: MainViewModel, norad: Int, satName: String, allowReport: Bool
                 )
             }
         }
+        if (snap?.has30Days == true) {
+            val inUse = Amsat.lastInUse(entries)
+            Text(
+                if (inUse != null) stringResource(R.string.amsat_in_use_long, Fmt.ago(now - inUse)) else stringResource(R.string.amsat_not_in_use_30),
+                color = if (inUse != null) Signal else TextDim, fontSize = 13.sp,
+            )
+        }
         snap?.let { Text(stringResource(R.string.amsat_updated, Fmt.ago(now - it.updatedMillis)), color = TextDim, fontSize = 11.sp) }
         Text(Amsat.ATTRIBUTION, color = TextDim, fontSize = 11.sp)
         if (allowReport) {

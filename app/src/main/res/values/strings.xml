@@ -226,4 +226,8 @@
     <string name="sdr_err_server">Could not reach the rtl_tcp server. Check the address and port.</string>
     <string name="sdr_err_server_stopped">The rtl_tcp server stopped sending IQ.</string>
     <string name="sdr_err_other">Reception stopped unexpectedly. Start again.</string>
+    <string name="cat_active30">In use (30 d)</string>
+    <string name="amsat_in_use">In use · %1$s ago</string>
+    <string name="amsat_in_use_long">Confirmed in use by AMSAT: last \"Heard\" %1$s ago (30 days)</string>
+    <string name="amsat_not_in_use_30">No \"Heard\" report to AMSAT in the last 30 days</string>
 </resources>

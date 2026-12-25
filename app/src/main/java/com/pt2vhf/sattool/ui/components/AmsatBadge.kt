@@ -8,6 +8,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -64,5 +67,22 @@ fun AmsatBadgeChip(badge: AmsatBadge, now: Long, showMode: Boolean = false) {
     ) {
         Box(Modifier.size(7.dp).background(color, CircleShape))
         Text(text, style = MaterialTheme.typography.labelSmall, color = color, maxLines = 1)
+    }
+}
+
+/** "In use · 3 d ago": AMSAT confirmed the satellite heard (or ISS crew active) in the last 30 days. */
+@Composable
+fun AmsatInUseChip(lastInUse: Long, now: Long) {
+    val text = stringResource(R.string.amsat_in_use, Fmt.ago(now - lastInUse))
+    Row(
+        Modifier
+            .background(Signal.copy(alpha = 0.12f), RoundedCornerShape(50))
+            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .semantics { contentDescription = text },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Icon(Icons.Filled.CheckCircle, null, tint = Signal, modifier = Modifier.size(12.dp))
+        Text(text, style = MaterialTheme.typography.labelSmall, color = Signal, maxLines = 1)
     }
 }

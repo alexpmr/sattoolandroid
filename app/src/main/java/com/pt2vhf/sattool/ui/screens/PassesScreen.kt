@@ -63,6 +63,7 @@ fun PassesScreen(vm: MainViewModel, onOpen: (Int) -> Unit, onSearch: () -> Unit)
     val amsat by vm.amsat.snapshot.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
     val badge: (Pass) -> AmsatBadge? = { p -> vm.amsatBadge(amsat, p.catalogNumber, p.satName, settings) }
+    val inUse: (Pass) -> Long? = { p -> vm.amsatLastInUse(amsat, p.catalogNumber, p.satName) }
 
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(
@@ -89,9 +90,9 @@ fun PassesScreen(vm: MainViewModel, onOpen: (Int) -> Unit, onSearch: () -> Unit)
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 val next = list.first()
-                item(key = "hero") { NextPassHero(next, now, badge(next)) { onOpen(next.catalogNumber) } }
+                item(key = "hero") { NextPassHero(next, now, badge(next), inUse(next)) { onOpen(next.catalogNumber) } }
                 items(list.drop(1), key = { "${it.catalogNumber}-${it.aosMillis}" }) { p ->
-                    PassRow(p, now, badge(p)) { onOpen(p.catalogNumber) }
+                    PassRow(p, now, badge(p), inUse(p)) { onOpen(p.catalogNumber) }
                 }
             }
         }
@@ -106,7 +107,7 @@ private fun EmptyState(text: String) {
 }
 
 @Composable
-private fun NextPassHero(p: Pass, now: Long, badge: AmsatBadge?, onClick: () -> Unit) {
+private fun NextPassHero(p: Pass, now: Long, badge: AmsatBadge?, inUse: Long?, onClick: () -> Unit) {
     val inProgress = now in p.aosMillis..p.losMillis
     Panel(Modifier.clickable(onClick = onClick)) {
         Text(
@@ -130,12 +131,12 @@ private fun NextPassHero(p: Pass, now: Long, badge: AmsatBadge?, onClick: () -> 
             Text("${Fmt.compass(p.aosAzimuthDeg)} → ${Fmt.compass(p.maxElevationAzimuthDeg)} → ${Fmt.compass(p.losAzimuthDeg)}", color = TextDim)
             if (p.visible) Chip(stringResource(R.string.visible), Signal)
         }
-        badge?.let { AmsatBadgeChip(it, now) }
+        AmsatChips(badge, inUse, now)
     }
 }
 
 @Composable
-private fun PassRow(p: Pass, now: Long, badge: AmsatBadge?, onClick: () -> Unit) {
+private fun PassRow(p: Pass, now: Long, badge: AmsatBadge?, inUse: Long?, onClick: () -> Unit) {
     val inProgress = now in p.aosMillis..p.losMillis
     Panel(Modifier.clickable(onClick = onClick)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -153,7 +154,7 @@ private fun PassRow(p: Pass, now: Long, badge: AmsatBadge?, onClick: () -> Unit)
                     Text("${Fmt.compass(p.aosAzimuthDeg)} → ${Fmt.compass(p.losAzimuthDeg)}", color = TextDim, fontSize = 13.sp)
                     Stars(p.stars)
                 }
-                badge?.let { AmsatBadgeChip(it, now) }
+                AmsatChips(badge, inUse, now)
             }
             Spacer(Modifier.width(8.dp))
             Column(horizontalAlignment = Alignment.End) {
@@ -182,4 +183,13 @@ fun Stars(n: Int) {
         fontSize = 14.sp,
         modifier = Modifier.semantics { contentDescription = "$n/5" },
     )
+}
+
+@Composable
+private fun AmsatChips(badge: AmsatBadge?, inUse: Long?, now: Long) {
+    if (badge == null && inUse == null) return
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        badge?.let { AmsatBadgeChip(it, now) }
+        inUse?.let { com.pt2vhf.sattool.ui.components.AmsatInUseChip(it, now) }
+    }
 }

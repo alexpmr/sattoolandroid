@@ -223,4 +223,8 @@
     <string name="sdr_err_server">Não foi possível conectar ao servidor rtl_tcp. Confira o endereço e a porta.</string>
     <string name="sdr_err_server_stopped">O servidor rtl_tcp parou de enviar IQ.</string>
     <string name="sdr_err_other">A recepção parou inesperadamente. Ligue de novo.</string>
+    <string name="cat_active30">Em uso (30 d)</string>
+    <string name="amsat_in_use">Em uso · há %1$s</string>
+    <string name="amsat_in_use_long">Confirmado em uso pela AMSAT: último \"Ouvido\" há %1$s (30 dias)</string>
+    <string name="amsat_not_in_use_30">Nenhum relato de \"Ouvido\" à AMSAT nos últimos 30 dias</string>
 </resources>

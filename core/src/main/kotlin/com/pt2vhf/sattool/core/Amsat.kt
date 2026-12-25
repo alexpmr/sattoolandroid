@@ -23,6 +23,8 @@ data class AmsatEntry(
     val status: AmsatState?,
     val lastMillis: Long?,
     val counts: Map<AmsatState, Int> = emptyMap(),
+    /** Last "Heard" or "Crew Active" report in the last 30 days (null = none, or the site has no 30-day data). */
+    val lastInUseMillis: Long? = null,
 )
 
 enum class AmsatState(val apiValue: String) {
@@ -41,6 +43,10 @@ data class AmsatBadge(val state: AmsatState?, val lastMillis: Long?, val entry: 
 
 object Amsat {
     const val ATTRIBUTION = "Satellite status data: AMSAT, https://status.amsat.org"
+    const val IN_USE_WINDOW_MILLIS = 30L * 24 * 3_600_000L
+
+    /** Most recent "Heard"/"Crew Active" report among the satellite's modes in the last 30 days. */
+    fun lastInUse(entries: List<AmsatEntry>): Long? = entries.mapNotNull { it.lastInUseMillis }.maxOrNull()
 
     /** Same normalization AMSAT uses to match names: no punctuation/spaces, no leading zeros, upper case. */
     fun key(name: String): String =

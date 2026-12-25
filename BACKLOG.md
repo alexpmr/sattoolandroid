@@ -2,6 +2,22 @@
 
 Itens mais novos no topo. Cada versão enviada ao Google Play aumenta o `versionCode`.
 
+## v0.8.0 (versionCode 16), 25/12/2026
+
+- [x] **Satélites confirmados em uso nos últimos 30 dias** (pedido do Alex em 25/12/2026: "adicione alguma forma de
+  indicar ou poder filtrar os satélites usáveis por radioamadores que foram confirmados em uso nos últimos 30 dias";
+  Android primeiro, Windows depois).
+  - Filtro **Em uso (30 d)** nas passagens e na aba Satélites, ao lado de Favoritos/Todos.
+  - Marca verde **Em uso · há 3 d** em cada passagem e satélite com relato "Heard" ou "Crew Active" à AMSAT em
+    30 dias (qualquer modo); o painel AMSAT do rastreio e do detalhe diz quando foi o último "Ouvido".
+  - "Telemetria" não conta como em uso. Satélite fora do catálogo da AMSAT (AO-27, IO-117) fica sem marca e não
+    aparece no filtro: falta de dado não é tratada como inativo, só não há confirmação.
+  - Dados: `summary.php?hours=720` da AMSAT (uma consulta, ~47 KB, testada em 25/12: 42 naves com "Heard" em 30
+    dias), lida pelo cache do site a cada 1 h. `amsat-status.php` ganhou `active30`/`heard30` por entrada e
+    `hours_long: 720` (PR site #176), para o SAT Tool de Windows usar depois.
+- [ ] **SAT Tool de Windows: mesma marca/filtro de 30 dias** (pedido do Alex: "android primeiro. Depois pc"), lendo
+  `https://www.pt2vhf.com/amsat-status.php` (`active30`). Fica no backlog do repo PT2VHF-Sat-Tool.
+
 ## v0.7.1 (versionCode 15), 25/12/2026
 
 - [x] **Data da versão ao lado do número** (pedido do Alex em 25/12/2026: "em todas as versões, adicione a data da

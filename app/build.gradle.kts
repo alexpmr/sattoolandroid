@@ -16,8 +16,8 @@ android {
         applicationId = "com.pt2vhf.sattool"
         minSdk = 26
         targetSdk = 36
-        versionCode = 15
-        versionName = "0.7.1"
+        versionCode = 16
+        versionName = "0.8.0"
         // Day this build was generated (Brasília time), shown in parentheses next to the version.
         buildConfigField("String", "BUILD_DATE", "\"${LocalDate.now(ZoneOffset.ofHours(-3))}\"")
     }
