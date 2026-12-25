@@ -14,6 +14,8 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import com.pt2vhf.sattool.core.PassPoint
 import com.pt2vhf.sattool.ui.theme.Amber
+import com.pt2vhf.sattool.ui.theme.Alert
+import com.pt2vhf.sattool.ui.theme.Line
 import com.pt2vhf.sattool.ui.theme.Signal
 import com.pt2vhf.sattool.ui.theme.Sky
 import com.pt2vhf.sattool.ui.theme.TextDim
@@ -29,7 +31,7 @@ fun polarPoint(center: Offset, radius: Float, azDeg: Double, elDeg: Double, rota
 }
 
 fun DrawScope.drawSkyGrid(center: Offset, radius: Float, rotationDeg: Double = 0.0) {
-    val grid = Color(0xFF2C3A57)
+    val grid = Line
     for (el in listOf(0, 30, 60)) {
         drawCircle(grid, radius * (90 - el) / 90f, center, style = Stroke(width = if (el == 0) 3f else 1.5f))
     }
@@ -70,7 +72,7 @@ fun PolarPlot(
             }
             drawPath(path, Sky, style = Stroke(width = 4f))
             drawCircle(Signal, 7f, polarPoint(c, radius, track.first().azimuthDeg, 0.0))
-            drawCircle(Color(0xFFFF6B6B), 7f, polarPoint(c, radius, track.last().azimuthDeg, 0.0))
+            drawCircle(Alert, 7f, polarPoint(c, radius, track.last().azimuthDeg, 0.0))
         }
         pointer?.let { (az, el) ->
             val p = polarPoint(c, radius, az, el.coerceAtLeast(0.0))

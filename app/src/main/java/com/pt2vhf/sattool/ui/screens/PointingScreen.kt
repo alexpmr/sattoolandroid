@@ -62,6 +62,7 @@ import com.pt2vhf.sattool.ui.components.Readout
 import com.pt2vhf.sattool.ui.components.ScreenHeader
 import com.pt2vhf.sattool.ui.theme.Alert
 import com.pt2vhf.sattool.ui.theme.Amber
+import com.pt2vhf.sattool.ui.theme.Line
 import com.pt2vhf.sattool.ui.theme.Mono
 import com.pt2vhf.sattool.ui.theme.Signal
 import com.pt2vhf.sattool.ui.theme.Sky
@@ -231,7 +232,7 @@ private fun Steering(dAz: Double, dEl: Double, onTarget: Boolean, enabled: Boole
     Canvas(Modifier.fillMaxWidth().aspectRatio(1.4f)) {
         val c = Offset(size.width / 2, size.height / 2)
         val r = min(size.width, size.height) / 2 * 0.92f
-        val ring = Color(0xFF2C3A57)
+        val ring = Line
         // scale: edge = 45 degrees
         val scale = r / 45f
         drawCircle(ring, r, c, style = Stroke(2f))

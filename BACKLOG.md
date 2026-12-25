@@ -2,6 +2,16 @@
 
 Itens mais novos no topo. Cada versão enviada ao Google Play aumenta o `versionCode`.
 
+## v0.6.1 (versionCode 13), 25/12/2026
+
+- [x] **Identidade visual igual à do PT2VHF Repetidoras** (pedido do Alex em 25/12/2026, "preto/laranja como no
+  app do repetidoras"; na escolha, ficou "Igual ao Repetidoras"): mesmas cores do `ui/Tema.kt` daquele app.
+  Fundo quase preto azulado `#0B131C`, barras `#111C28`, cartões `#16222F`, linhas `#26323C`, texto `#E8EDF1` e
+  `#9AA8B8`, destaque amarelo-ouro PT2VHF `#F5C400` (no lugar do âmbar `#FFB547`). Fundo do ícone e das barras do
+  sistema também em `#0B131C`. Cores com significado continuam: verde (ouvido, no alvo, RX), vermelho (não ouvido,
+  alerta), azul-céu (elevação, trajetória), e "Só telemetria" segue no destaque amarelo.
+  Splash, ícone e textos da loja não mudaram (o Repetidoras usa arte própria, não da família).
+
 ## v0.6.0 (versionCode 12), 25/12/2026
 
 - [x] **Status AMSAT em cada passagem** (sugestão de Daren, 2E0LXY; pedido do Alex em 25/12/2026: "implemente tudo,

@@ -69,6 +69,8 @@ import com.pt2vhf.sattool.ui.MainViewModel
 import com.pt2vhf.sattool.ui.components.Panel
 import com.pt2vhf.sattool.ui.components.ScreenHeader
 import com.pt2vhf.sattool.ui.theme.Amber
+import com.pt2vhf.sattool.ui.theme.Line
+import com.pt2vhf.sattool.ui.theme.PanelHigh
 import com.pt2vhf.sattool.ui.theme.Mono
 import com.pt2vhf.sattool.ui.theme.Signal
 import com.pt2vhf.sattool.ui.theme.Sky
@@ -197,8 +199,8 @@ private fun ToneMeter(freq: Double, level: Double) {
         Canvas(Modifier.fillMaxWidth().height(28.dp)) {
             val lo = 1000.0; val hi = 2400.0
             fun x(f: Double) = ((f - lo) / (hi - lo)).toFloat().coerceIn(0f, 1f) * size.width
-            drawRect(Color(0xFF1B2740), size = size)
-            drawRect(Color(0xFF2C3A57), topLeft = Offset(x(1150.0), 0f), size = androidx.compose.ui.geometry.Size(x(1250.0) - x(1150.0), size.height))
+            drawRect(PanelHigh, size = size)
+            drawRect(Line, topLeft = Offset(x(1150.0), 0f), size = androidx.compose.ui.geometry.Size(x(1250.0) - x(1150.0), size.height))
             drawRect(Color(0x33FFFFFF), topLeft = Offset(x(1500.0), 0f), size = androidx.compose.ui.geometry.Size(x(2300.0) - x(1500.0), size.height))
             val px = x(freq)
             drawLine(Amber, Offset(px, 0f), Offset(px, size.height), strokeWidth = 4f)
