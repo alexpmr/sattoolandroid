@@ -16,6 +16,9 @@ import kotlinx.coroutines.flow.map
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
 
+/** Where the RTL-SDR receiver gets its IQ. */
+enum class SdrSource { USB, RTL_TCP, DEMO }
+
 /** Pointing reference axis for the az/el aiming aid. */
 enum class AimAxis { CAMERA_BACK, PHONE_TOP }
 
@@ -38,6 +41,14 @@ data class AppSettings(
     val selectedTx: Map<Int, String> = emptyMap(),
     /** Hide passes (and skip alarms) of satellites AMSAT lists only as "Not Heard" in the last 24 h. Off by default. */
     val hideNotHeard: Boolean = false,
+    val sdrSource: SdrSource = SdrSource.USB,
+    val sdrHost: String = "",
+    val sdrPort: Int = 1234,
+    /** Tuner gain in tenths of a dB; null = tuner AGC. */
+    val sdrGainTenthsDb: Int? = null,
+    val sdrPpm: Int = 0,
+    val sdrBiasTee: Boolean = false,
+    val sdrVolume: Float = 0.7f,
 ) {
     companion object {
         /** ISS, SO-50, AO-7, RS-44, AO-27, IO-117 (GreenCube), PO-101 (Diwata-2) */
@@ -65,6 +76,13 @@ class SettingsStore(private val context: Context) {
         val selectedTx = stringSetPreferencesKey("selected_tx")
         val lastTleUpdate = longPreferencesKey("last_tle_update")
         val hideNotHeard = booleanPreferencesKey("hide_not_heard")
+        val sdrSource = stringPreferencesKey("sdr_source")
+        val sdrHost = stringPreferencesKey("sdr_host")
+        val sdrPort = intPreferencesKey("sdr_port")
+        val sdrGain = intPreferencesKey("sdr_gain")
+        val sdrPpm = intPreferencesKey("sdr_ppm")
+        val sdrBiasTee = booleanPreferencesKey("sdr_bias_tee")
+        val sdrVolume = doublePreferencesKey("sdr_volume")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { read(it) }
@@ -90,6 +108,13 @@ class SettingsStore(private val context: Context) {
             p[K.qrzKey] = n.qrzApiKey
             p[K.selectedTx] = n.selectedTx.map { (k, v) -> "$k=$v" }.toSet()
             p[K.hideNotHeard] = n.hideNotHeard
+            p[K.sdrSource] = n.sdrSource.name
+            p[K.sdrHost] = n.sdrHost
+            p[K.sdrPort] = n.sdrPort
+            p[K.sdrGain] = n.sdrGainTenthsDb ?: -1
+            p[K.sdrPpm] = n.sdrPpm
+            p[K.sdrBiasTee] = n.sdrBiasTee
+            p[K.sdrVolume] = n.sdrVolume.toDouble()
         }
     }
 
@@ -125,6 +150,13 @@ class SettingsStore(private val context: Context) {
                 if (i > 0) it.substring(0, i).toIntOrNull()?.let { k -> k to it.substring(i + 1) } else null
             }?.toMap() ?: d.selectedTx,
             hideNotHeard = p[K.hideNotHeard] ?: d.hideNotHeard,
+            sdrSource = p[K.sdrSource]?.let { runCatching { SdrSource.valueOf(it) }.getOrNull() } ?: d.sdrSource,
+            sdrHost = p[K.sdrHost] ?: d.sdrHost,
+            sdrPort = p[K.sdrPort] ?: d.sdrPort,
+            sdrGainTenthsDb = (p[K.sdrGain] ?: -1).takeIf { it >= 0 },
+            sdrPpm = p[K.sdrPpm] ?: d.sdrPpm,
+            sdrBiasTee = p[K.sdrBiasTee] ?: d.sdrBiasTee,
+            sdrVolume = (p[K.sdrVolume] ?: d.sdrVolume.toDouble()).toFloat(),
         )
     }
 }

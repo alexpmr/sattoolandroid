@@ -1,0 +1,98 @@
+package com.pt2vhf.sattool.sdr
+
+import android.os.Process
+import com.pt2vhf.sattool.core.Observer
+import com.pt2vhf.sattool.core.Tle
+import com.pt2vhf.sattool.core.Tracker
+import com.pt2vhf.sattool.core.sdr.IqSource
+import com.pt2vhf.sattool.core.sdr.ReceiverControls
+import com.pt2vhf.sattool.core.sdr.ReceiverFrame
+import com.pt2vhf.sattool.core.sdr.SatReceiver
+import com.pt2vhf.sattool.core.sdr.SdrError
+import com.pt2vhf.sattool.core.Doppler
+import com.pt2vhf.sattool.core.sdr.SimulatorSource
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+
+enum class SdrStatus { OFF, STARTING, ON, ERROR }
+
+data class SdrState(
+    val status: SdrStatus = SdrStatus.OFF,
+    val norad: Int = 0,
+    val error: SdrError? = null,
+    val device: String? = null,
+    val frame: ReceiverFrame? = null,
+)
+
+/**
+ * The one RTL-SDR receiver of the app. It lives in the app container, so it keeps playing while the
+ * operator moves to the pointing screen, and stops when the app leaves the foreground.
+ */
+class SdrController {
+    private val _state = MutableStateFlow(SdrState())
+    val state: StateFlow<SdrState> = _state.asStateFlow()
+    private var receiver: SatReceiver? = null
+
+    /** Marks a USB request in progress (the driver app is asking for the dongle). */
+    fun starting(norad: Int) {
+        stop()
+        _state.value = SdrState(SdrStatus.STARTING, norad)
+    }
+
+    fun fail(norad: Int, error: SdrError) {
+        stop()
+        _state.value = SdrState(SdrStatus.ERROR, norad, error)
+    }
+
+    /** Starts receiving [tle] from [source]; Doppler comes from the orbit and [observer]. */
+    fun start(norad: Int, tle: Tle, observer: () -> Observer, source: IqSource, controls: ReceiverControls, device: String?) {
+        receiver?.close()
+        val tracker = Tracker(tle) // own instance: SGP4 is not thread-safe
+        val sink = try {
+            AudioTrackSink(source.settleBlocks.coerceAtLeast(4) * 32)
+        } catch (e: Exception) {
+            source.close()
+            fail(norad, SdrError.AUDIO)
+            return
+        }
+        val rx = SatReceiver(
+            source, controls,
+            rangeRate = { t -> runCatching { tracker.position(observer(), t).rangeRateKmS }.getOrNull() },
+            sink = sink,
+            onFrame = { f -> _state.update { if (it.norad == norad) it.copy(frame = f) else it } },
+        )
+        receiver = rx
+        _state.value = SdrState(SdrStatus.STARTING, norad, device = device)
+        rx.start(
+            onStarted = { _state.update { if (it.norad == norad) it.copy(status = SdrStatus.ON) else it } },
+            onError = { e ->
+                if (receiver === rx) receiver = null
+                _state.update { if (it.norad == norad) it.copy(status = SdrStatus.ERROR, error = e, frame = null) else it }
+            },
+            prepareThread = { Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO) },
+        )
+    }
+
+    fun update(controls: ReceiverControls) {
+        receiver?.controls = controls
+    }
+
+    fun stop() {
+        receiver?.close()
+        receiver = null
+        _state.update { SdrState(SdrStatus.OFF, it.norad) }
+    }
+
+    companion object {
+        /** Demo source: the satellite's real Doppler on a simulated carrier, no hardware needed. */
+        fun demoSource(tle: Tle, observer: () -> Observer, controls: ReceiverControls): IqSource {
+            val tracker = Tracker(tle)
+            val onSat = controls.nominalHz + controls.fineOffsetHz
+            return SimulatorSource(controls.mode, System.currentTimeMillis()) { t ->
+                runCatching { Doppler.downlinkHz(onSat, tracker.position(observer(), t).rangeRateKmS) }.getOrDefault(onSat)
+            }
+        }
+    }
+}
