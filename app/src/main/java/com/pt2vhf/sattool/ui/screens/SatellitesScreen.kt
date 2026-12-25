@@ -60,6 +60,7 @@ fun SatellitesScreen(vm: MainViewModel, onOpen: (Int) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf(com.pt2vhf.sattool.ui.FILTER_ALL) }
     val cats by vm.repository.categories.collectAsStateWithLifecycle()
+    val amsat by vm.amsat.snapshot.collectAsStateWithLifecycle()
     var modeName by rememberSaveable { mutableStateOf<String?>(null) }
     val mode = modeName?.let { runCatching { com.pt2vhf.sattool.data.ModeClass.valueOf(it) }.getOrNull() }
 
@@ -72,7 +73,7 @@ fun SatellitesScreen(vm: MainViewModel, onOpen: (Int) -> Unit) {
 
     val q = query.trim()
     // A search looks through every satellite, whatever category is selected.
-    val inCategory = remember(tles, filter, settings.favorites, cats, tx, mode) {
+    val inCategory = remember(tles, filter, settings.favorites, cats, tx, mode, amsat) {
         vm.filterByMode(vm.filterTles(tles, filter, settings.favorites), mode)
     }
     val base = if (q.isNotEmpty()) vm.filterByMode(tles, mode) else inCategory
@@ -125,6 +126,9 @@ fun SatellitesScreen(vm: MainViewModel, onOpen: (Int) -> Unit) {
                                 (if (catText.isNotEmpty()) " · $catText" else ""),
                             color = TextDim, fontSize = 12.sp, maxLines = 1,
                         )
+                        vm.amsatLastInUse(amsat, tle.catalogNumber, tle.name)?.let {
+                            com.pt2vhf.sattool.ui.components.AmsatInUseChip(it, now)
+                        }
                     }
                     if (el > 0) Text(Fmt.deg(el), fontFamily = Mono, color = Signal, modifier = Modifier.padding(end = 12.dp))
                 }

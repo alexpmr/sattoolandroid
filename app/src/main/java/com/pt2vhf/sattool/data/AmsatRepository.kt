@@ -20,7 +20,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /** AMSAT status as last downloaded: entries plus when the site last read AMSAT. */
-data class AmsatSnapshot(val entries: List<AmsatEntry>, val updatedMillis: Long, val fetchedMillis: Long)
+data class AmsatSnapshot(val entries: List<AmsatEntry>, val updatedMillis: Long, val fetchedMillis: Long, val has30Days: Boolean = false)
 
 /**
  * Satellite status from AMSAT, read from the cached copy on www.pt2vhf.com (AMSAT asks apps with many
@@ -32,10 +32,11 @@ class AmsatRepository(context: Context) {
     private val _snapshot = MutableStateFlow<AmsatSnapshot?>(null)
     val snapshot: StateFlow<AmsatSnapshot?> = _snapshot.asStateFlow()
 
-    @Serializable private data class Doc(val updated: String = "", val satellites: List<Sat> = emptyList())
+    @Serializable private data class Doc(val updated: String = "", @kotlinx.serialization.SerialName("hours_long") val hoursLong: Int? = null, val satellites: List<Sat> = emptyList())
     @Serializable private data class Sat(
         val name: String = "", val display: String = "", val norad: Int? = null, val keys: List<String> = emptyList(),
         val mode: String = "", val status: String? = null, val last: String? = null, val counts: Map<String, Int> = emptyMap(),
+        val active30: String? = null,
     )
 
     private fun parse(text: String, fetched: Long): AmsatSnapshot? = runCatching {
@@ -44,9 +45,10 @@ class AmsatRepository(context: Context) {
             AmsatEntry(
                 s.name, s.display.ifEmpty { s.name }, s.norad, s.keys, s.mode, AmsatState.fromApi(s.status), Amsat.parseTime(s.last),
                 s.counts.mapNotNull { (k, v) -> AmsatState.fromApi(k)?.let { it to v } }.toMap(),
+                Amsat.parseTime(s.active30),
             )
         }
-        AmsatSnapshot(entries, Amsat.parseTime(d.updated) ?: fetched, fetched)
+        AmsatSnapshot(entries, Amsat.parseTime(d.updated) ?: fetched, fetched, has30Days = (d.hoursLong ?: 0) >= 720)
     }.getOrNull()
 
     suspend fun loadCache() = withContext(Dispatchers.IO) {
@@ -95,6 +97,10 @@ object AmsatRules {
     /** True when the "hide Not Heard" option should drop this satellite. */
     fun hide(enabled: Boolean, snap: AmsatSnapshot?, norad: Int, name: String, now: Long = System.currentTimeMillis()): Boolean =
         enabled && snap != null && now - snap.updatedMillis < MAX_AGE_FOR_HIDING && Amsat.onlyNotHeard(entries(snap, norad, name))
+
+    /** Confirmed in use (Heard or Crew Active) in the last 30 days, per AMSAT. */
+    fun inUse30(snap: AmsatSnapshot?, norad: Int, name: String, now: Long = System.currentTimeMillis()): Boolean =
+        Amsat.lastInUse(entries(snap, norad, name))?.let { now - it <= Amsat.IN_USE_WINDOW_MILLIS } == true
 
     /** Text of the chosen transmitter, to match the AMSAT mode. */
     fun txText(tx: List<Transmitter>?, selectedUuid: String?): String? =

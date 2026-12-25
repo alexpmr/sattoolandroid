@@ -47,6 +47,8 @@ data class ObserverInfo(val observer: Observer, val fromGps: Boolean)
 const val FILTER_FAVORITES = "fav"
 const val FILTER_ALL = "all"
 const val FILTER_SSTV = "sstv"
+/** Satellites AMSAT confirmed in use (Heard or Crew Active) in the last 30 days. */
+const val FILTER_ACTIVE30 = "active30"
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainViewModel(app: Application) : AndroidViewModel(app) {
@@ -117,6 +119,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val horizonTick = MutableStateFlow(0)
 
     /** Status badge of a satellite from the last AMSAT copy (null = not in AMSAT's list or no data yet). */
+    /** Time of the last "Heard"/"Crew Active" report in 30 days, or null. */
+    fun amsatLastInUse(snap: AmsatSnapshot?, norad: Int, name: String): Long? = Amsat.lastInUse(AmsatRules.entries(snap, norad, name))
+
     fun amsatBadge(snap: AmsatSnapshot?, norad: Int, name: String, s: AppSettings): AmsatBadge? =
         Amsat.badge(AmsatRules.entries(snap, norad, name), AmsatRules.txText(repository.transmitters.value[norad], s.selectedTx[norad]))
 
@@ -154,20 +159,22 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
         viewModelScope.launch {
-            val modeTx = combine(_passMode, repository.transmitters, horizonTick) { m, tx, h -> Triple(m, tx, h) }
+            // The AMSAT copy only matters to the "in use (30 d)" filter; other filters ignore its updates.
+            val amsatKey = combine(_passFilter, amsat.snapshot) { f, snap -> if (f == FILTER_ACTIVE30) snap else null }
+            val modeTx = combine(_passMode, repository.transmitters, horizonTick, amsatKey) { m, tx, h, a -> Triple(m, tx, h to a) }
             combine(repository.tles, observer, settings, _passFilter, modeTx) { t, o, s, f, mt ->
-                Quad(t, o.observer, s, f, mt.first, mt.second, mt.third)
+                Quad(t, o.observer, s, f, mt.first, mt.second, mt.third.first, mt.third.second)
             }
                 .distinctUntilChanged { a, b ->
                     a.tles === b.tles && a.obs == b.obs && a.s.favorites == b.s.favorites &&
                         a.s.minElevationDeg == b.s.minElevationDeg && a.filter == b.filter && a.mode == b.mode && a.tx === b.tx &&
-                        a.horizon == b.horizon
+                        a.horizon == b.horizon && a.amsat === b.amsat
                 }
                 .collect { q -> recomputePasses(q.tles, q.obs, q.s, q.filter, q.mode) }
         }
     }
 
-    private data class Quad(val tles: List<Tle>, val obs: Observer, val s: AppSettings, val filter: String, val mode: ModeClass?, val tx: Any?, val horizon: Int)
+    private data class Quad(val tles: List<Tle>, val obs: Observer, val s: AppSettings, val filter: String, val mode: ModeClass?, val tx: Any?, val horizon: Int, val amsat: Any?)
 
     /** Applies a favorites/all/category filter to a TLE list. */
     fun filterTles(tles: List<Tle>, filter: String, favorites: Set<Int>): List<Tle> {
@@ -178,6 +185,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             FILTER_SSTV -> {
                 val tx = repository.transmitters.value
                 tles.filter { t -> tx[t.catalogNumber]?.any { it.isSstv } == true }
+            }
+            FILTER_ACTIVE30 -> {
+                val snap = amsat.snapshot.value
+                tles.filter { AmsatRules.inUse30(snap, it.catalogNumber, it.name) }
             }
             else -> tles.filter { cats[it.catalogNumber]?.contains(filter) == true }
         }

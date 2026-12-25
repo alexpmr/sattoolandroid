@@ -55,6 +55,13 @@ class AmsatTest {
         assertFalse(Amsat.onlyNotHeard(emptyList()))
     }
 
+    @Test fun inUse30() {
+        val a = e("SO-50_[FM]", 27607, AmsatState.NOT_HEARD, 500).copy(lastInUseMillis = 400)
+        val b = e("AO-7_[V/a]", 7530, null, null).copy(lastInUseMillis = 100)
+        assertEquals(400L, Amsat.lastInUse(listOf(a, b)))
+        assertNull(Amsat.lastInUse(listOf(e("PO-101_[FM]", 43678, null, null))))
+    }
+
     @Test fun reportJson() {
         val j = AmsatReport("SO-50_[FM]", AmsatState.HEARD, " pt2vhf ", "gh64", 1_798_160_400_123L).toJson()
         assertEquals("{\"name\":\"SO-50_[FM]\",\"report\":\"Heard\",\"callsign\":\"PT2VHF\",\"grid_square\":\"GH64\",\"observation_time\":\"2026-12-25T01:00:00Z\"}", j)
