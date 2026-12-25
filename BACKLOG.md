@@ -2,6 +2,12 @@
 
 Itens mais novos no topo. Cada versão enviada ao Google Play aumenta o `versionCode`.
 
+## v0.7.1 (versionCode 15), 25/12/2026
+
+- [x] **Data da versão ao lado do número** (pedido do Alex em 25/12/2026: "em todas as versões, adicione a data da
+  versão entre parênteses, fonte menor, do dia em que foi gerada esta versão"). `BuildConfig.BUILD_DATE` guarda o
+  dia do build (horário de Brasília); abertura e Ajustes > Sobre mostram `v0.7.1 (25/12/2026)` com a data menor,
+  no formato curto do aparelho.
 ## v0.7.0 (versionCode 14), 25/12/2026
 
 - [x] **Escutar o satélite com RTL-SDR** (pedido do Alex em 25/12/2026: "usar um RTL-SDR conectado ao celular para
