@@ -32,7 +32,7 @@ try: root = ET.parse('/tmp/u.xml').getroot()
 except Exception: sys.exit(1)
 for n in root.iter('node'):
     t = sys.argv[1]
-    if t in (n.get('text'), n.get('content-desc')) or (n.get('class','').endswith('EditText') and t in (n.get('hint') or '') ):
+    if t in ((n.get('text') or '').strip(), (n.get('content-desc') or '').strip()) or (n.get('class','').endswith('EditText') and t in (n.get('hint') or '') ):
         a, b, c, d = map(int, re.findall(r'\d+', n.get('bounds')))
         print((a + c) // 2, (b + d) // 2); sys.exit(0)
 sys.exit(1)
