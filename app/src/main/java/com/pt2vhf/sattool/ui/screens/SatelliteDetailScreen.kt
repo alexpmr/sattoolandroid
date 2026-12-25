@@ -85,6 +85,7 @@ fun SatelliteDetailScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onT
                     }
                 }
             }
+            AmsatPanel(vm, norad, tle?.name ?: "#$norad", allowReport = false)
             if (transmitters.isNotEmpty()) {
                 Text(stringResource(R.string.mode_choice_hint), color = TextDim, fontSize = 13.sp)
                 ModeSelector(transmitters, settings.selectedTx[norad], rr, onSelect = { t ->

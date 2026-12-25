@@ -1,1 +1,1 @@
-Versão de manutenção: envio automático ao Google Play, sem mudanças de uso.
+Status AMSAT em cada passagem: selo Ouvido, Só telemetria, Não ouvido ou Tripulação ativa, com a idade do último relato, na lista e no rastreio. Opção (desligada por padrão) para esconder satélites só "Não ouvido" nas últimas 24 h e não tocar alarme para eles. Botão "Relatar à AMSAT" no rastreio para enviar o que você ouviu. Sugestão de 2E0LXY. Dados: AMSAT, status.amsat.org (CC BY 4.0).

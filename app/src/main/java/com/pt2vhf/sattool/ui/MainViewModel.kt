@@ -15,6 +15,10 @@ import com.pt2vhf.sattool.core.Qso
 import com.pt2vhf.sattool.core.Tle
 import com.pt2vhf.sattool.core.Tracker
 import com.pt2vhf.sattool.data.AppSettings
+import com.pt2vhf.sattool.data.AmsatRules
+import com.pt2vhf.sattool.data.AmsatSnapshot
+import com.pt2vhf.sattool.core.Amsat
+import com.pt2vhf.sattool.core.AmsatBadge
 import com.pt2vhf.sattool.data.LocationHelper
 import com.pt2vhf.sattool.data.SiteRegistry
 import kotlinx.coroutines.Dispatchers
@@ -47,6 +51,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val c = app.container
     val repository = c.repository
     val qsoLog = c.qsoLog
+    val amsat = c.amsat
 
     val settings: StateFlow<AppSettings> = c.settings.settings.stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
     /** Null until the stored settings have been read (avoids flashing onboarding). */
@@ -84,7 +89,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val passMode: StateFlow<ModeClass?> = _passMode.asStateFlow()
 
     private val _passes = MutableStateFlow<List<Pass>?>(null)
-    val passes: StateFlow<List<Pass>?> = _passes.asStateFlow()
+    /** Predicted passes, without the satellites hidden by the AMSAT "Not Heard" option. */
+    val passes: StateFlow<List<Pass>?> = combine(_passes, amsat.snapshot, settings) { list, snap, s ->
+        list?.filterNot { AmsatRules.hide(s.hideNotHeard, snap, it.catalogNumber, it.satName) }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Status badge of a satellite from the last AMSAT copy (null = not in AMSAT's list or no data yet). */
+    fun amsatBadge(snap: AmsatSnapshot?, norad: Int, name: String, s: AppSettings): AmsatBadge? =
+        Amsat.badge(AmsatRules.entries(snap, norad, name), AmsatRules.txText(repository.transmitters.value[norad], s.selectedTx[norad]))
 
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
@@ -97,6 +109,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             c.settings.settings.map { it.callsign to it.email }.distinctUntilChanged().collectLatest {
                 delay(5_000)
                 SiteRegistry.sync(c.settings, c.settings.current())
+            }
+        }
+        // AMSAT status: the site refreshes its copy every 10 min, so do we while the app is open.
+        viewModelScope.launch {
+            while (true) {
+                amsat.refreshIfOlder()
+                delay(10 * 60_000L)
             }
         }
         viewModelScope.launch {

@@ -96,6 +96,7 @@ fun TrackScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onPoint: () -
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (pos != null) LivePanel(pos, pass, now)
+            AmsatPanel(vm, norad, tle.name, allowReport = true)
             ModeSelector(transmitters, settings.selectedTx[norad], pos?.rangeRateKmS ?: 0.0, onSelect = null)
             Panel {
                 val track = pass?.track.orEmpty()

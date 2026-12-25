@@ -40,4 +40,14 @@ object Fmt {
         String.format(Locale.ROOT, "%.3f°%s %.3f°%s", abs(lat), if (lat >= 0) "N" else "S", abs(lon), if (lon >= 0) "E" else "W")
 
     fun roundDeg(v: Double): String = "${v.roundToInt()}°"
+
+    /** Short age: "5 min", "2 h", "3 d" (under a minute shows "1 min"). */
+    fun ago(ms: Long): String {
+        val m = (ms.coerceAtLeast(0) / 60_000).coerceAtLeast(1)
+        return when {
+            m < 60 -> "$m min"
+            m < 48 * 60 -> "${m / 60} h"
+            else -> "${m / 1440} d"
+        }
+    }
 }

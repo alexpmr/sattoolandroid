@@ -16,6 +16,7 @@ class AppContainer(context: Context) {
     val repository = SatRepository(context, settings)
     val qsoLog = QsoLog(context)
     val sstv = SstvReceiver(context)
+    val amsat = com.pt2vhf.sattool.data.AmsatRepository(context)
 }
 
 class SatToolApp : Application() {
