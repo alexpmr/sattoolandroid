@@ -22,7 +22,7 @@ expect "versionName" "$(manifest /manifest/@android:versionName)" "$(grep -oP 'v
 expect "versionCode" "$(manifest /manifest/@android:versionCode)" "$(grep -oP 'versionCode = \K[0-9]+' "$gradle")"
 # Uma permissão nova exige revisar a Segurança dos dados no Play Console antes de enviar.
 expect "permissões" "$(manifest /manifest/uses-permission/@android:name | sort | xargs)" \
-  "android.permission.ACCESS_COARSE_LOCATION android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_NETWORK_STATE android.permission.CAMERA android.permission.FOREGROUND_SERVICE android.permission.INTERNET android.permission.POST_NOTIFICATIONS android.permission.RECEIVE_BOOT_COMPLETED android.permission.RECORD_AUDIO android.permission.SCHEDULE_EXACT_ALARM android.permission.VIBRATE android.permission.WAKE_LOCK android.permission.WRITE_EXTERNAL_STORAGE com.pt2vhf.sattool.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+  "android.permission.ACCESS_COARSE_LOCATION android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_NETWORK_STATE android.permission.CAMERA android.permission.FOREGROUND_SERVICE android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK android.permission.INTERNET android.permission.POST_NOTIFICATIONS android.permission.RECEIVE_BOOT_COMPLETED android.permission.RECORD_AUDIO android.permission.SCHEDULE_EXACT_ALARM android.permission.VIBRATE android.permission.WAKE_LOCK android.permission.WRITE_EXTERNAL_STORAGE com.pt2vhf.sattool.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
 if [ -n "$(manifest /manifest/application/@android:debuggable)" ]; then
   echo "::error::O AAB está marcado como depurável."; exit 1
 fi

@@ -53,6 +53,8 @@ class SatReceiver(
     private val onFrame: (ReceiverFrame) -> Unit = {},
 ) : Closeable {
     @Volatile var controls: ReceiverControls = initial
+    /** Gets every demodulated block before volume and squelch (for the SSTV decoder). Called on the receiver thread. */
+    @Volatile var audioTap: ((FloatArray, Int) -> Unit)? = null
     val rate = source.rate
 
     private var center = 0L
@@ -122,6 +124,7 @@ class SatReceiver(
         source.read(i, q)
         val count = processor.process(i, q, i.size, audio)
         fft.push(processor.viewI, processor.viewQ, processor.viewCount)
+        audioTap?.invoke(audio, count)
         if (mode.linear || mode == SdrMode.AM) autoGain.process(audio, count)
 
         val threshold = if (c.autoSquelch) noise.threshold(fft.bins, mode.width, quietBlocks < QUIET) else c.squelchDb

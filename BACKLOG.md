@@ -2,6 +2,18 @@
 
 Itens mais novos no topo. Cada versão enviada ao Google Play aumenta o `versionCode`.
 
+## v0.9.0 (versionCode 17), 25/12/2026
+
+- [x] **SSTV com o áudio do RTL-SDR** (Alex aprovou em 25/12/2026: "pode os 2"): com o receptor ligado, a tela
+  SSTV ganha **Decodificar o áudio do RTL-SDR**, e o receptor ganha o atalho **Decodificar SSTV deste áudio**. O
+  decodificador recebe o áudio demodulado a 48 kHz antes do volume e do squelch (como no SDR Tool), então decodifica
+  mesmo com o alto-falante baixo. Teste `audioTapGetsTheAudioEvenWithTheSquelchClosed`.
+- [x] **Recepção com a tela apagada ou fora do app**: serviço em primeiro plano `SdrService` (tipo
+  `mediaPlayback`) com notificação "Escutando com RTL-SDR" e botão Desligar, mais wake lock parcial (até 3 h). Tirar
+  o app dos recentes também desliga e solta o dongle. Permissão nova `FOREGROUND_SERVICE_MEDIA_PLAYBACK` (incluída
+  em `scripts/check_bundle.sh`); o Play pede a declaração do serviço em primeiro plano no Play Console.
+- Testado só por simulação e pelo CI; sem dongle de verdade.
+
 ## v0.8.0 (versionCode 16), 25/12/2026
 
 - [x] **Satélites confirmados em uso nos últimos 30 dias** (pedido do Alex em 25/12/2026: "adicione alguma forma de
@@ -42,7 +54,8 @@ Itens mais novos no topo. Cada versão enviada ao Google Play aumenta o `version
   - DSP adaptado do SDR Tool (alexpmr/sdr-android, do próprio Alex). Testes do motor (`SatReceiverTest`,
     `RtlTcpSourceTest`) só por simulação: passagem real da ISS em volta do TCA, varredura de ±10 kHz, tom de USB
     sem deriva, squelch e comandos rtl_tcp num servidor de teste. **Não testado com dongle de verdade.**
-- [ ] Próximos: usar o áudio do SDR como entrada do SSTV; recepção com a tela apagada (serviço em primeiro plano).
+- [x] Próximos: usar o áudio do SDR como entrada do SSTV; recepção com a tela apagada (serviço em primeiro plano). Feitos na v0.9.0.
+
 ## v0.6.1 (versionCode 13), 25/12/2026
 
 - [x] **Passagem encerrada sai do painel** (pedido do Alex em 25/12/2026: "uma vez que um satélite passou a órbita,

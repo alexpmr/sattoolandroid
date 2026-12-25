@@ -230,4 +230,9 @@
     <string name="amsat_in_use">In use · %1$s ago</string>
     <string name="amsat_in_use_long">Confirmed in use by AMSAT: last \"Heard\" %1$s ago (30 days)</string>
     <string name="amsat_not_in_use_30">No \"Heard\" report to AMSAT in the last 30 days</string>
+    <string name="sdr_sstv">Decode SSTV from this audio</string>
+    <string name="sdr_background">Reception goes on with the screen off or in another app. Stop it here or in the notification.</string>
+    <string name="sdr_channel">RTL-SDR reception</string>
+    <string name="sdr_notification_text">Listening with RTL-SDR, Doppler corrected</string>
+    <string name="sstv_from_sdr">Decode RTL-SDR audio</string>
 </resources>

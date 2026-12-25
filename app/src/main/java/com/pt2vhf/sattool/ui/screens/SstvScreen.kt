@@ -29,6 +29,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.AlertDialog
@@ -90,6 +91,8 @@ fun SstvScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit) {
     var viewing by remember { mutableStateOf<File?>(null) }
 
     rx.label = tle?.name ?: "SSTV"
+    val sdrState by context.container.sdr.state.collectAsStateWithLifecycle()
+    val sdrOn = sdrState.norad == norad && sdrState.status == com.pt2vhf.sattool.sdr.SdrStatus.ON
     val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) rx.start() }
     fun startListening() {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) rx.start()
@@ -126,6 +129,9 @@ fun SstvScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (status.running) {
                         Button(onClick = { rx.stop() }) { Icon(Icons.Filled.Stop, null); Text(" " + stringResource(R.string.sstv_stop)) }
+                    } else if (sdrOn) {
+                        Button(onClick = { rx.startSdr(context.container.sdr) }) { Icon(Icons.Filled.Radio, null); Text(" " + stringResource(R.string.sstv_from_sdr)) }
+                        OutlinedButton(onClick = { startListening() }) { Icon(Icons.Filled.Mic, null) }
                     } else {
                         Button(onClick = { startListening() }) { Icon(Icons.Filled.Mic, null); Text(" " + stringResource(R.string.sstv_start)) }
                     }

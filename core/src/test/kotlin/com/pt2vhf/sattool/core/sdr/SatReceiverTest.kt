@@ -176,6 +176,21 @@ class SatReceiverTest {
     }
 
     @Test
+    fun audioTapGetsTheAudioEvenWithTheSquelchClosed() {
+        val source = SimulatorSource(SdrMode.FM, start, pace = false) { nominal }
+        val sink = Capture()
+        val tapped = ArrayList<Float>()
+        val rx = SatReceiver(source, ReceiverControls(nominal, SdrMode.FM, dopplerOn = false, autoSquelch = false, squelchDb = 0f), { 0.0 }, sink,
+            clock = { source.timeMillis })
+        rx.audioTap = { buf, n -> for (k in 0 until n) tapped += buf[k] }
+        rx.open()
+        repeat(100) { rx.step() }
+        assertEquals(sink.samples.size, tapped.size)
+        assertTrue("speaker muted by the squelch", sink.samples.takeLast(4_800).all { abs(it) < 1e-3 })
+        assertTrue("SSTV still gets the 1 kHz tone", toneShare(tapped.takeLast(AUDIO_RATE / 2), 1_000.0) > 0.5)
+    }
+
+    @Test
     fun modesForSatNogsTransmitters() {
         assertEquals(SdrMode.FM, SdrMode.forTransmitter("FM", false))
         assertEquals(SdrMode.FM, SdrMode.forTransmitter("AFSK", false))
