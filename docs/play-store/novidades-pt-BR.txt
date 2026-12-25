@@ -1,1 +1,1 @@
-Receptor RTL-SDR: agora continua escutando com a tela apagada ou em outro app, com notificação e botão Desligar. E decodifica SSTV direto do áudio do RTL-SDR, sem microfone: com o receptor ligado, toque em Decodificar SSTV deste áudio.
+Telas reorganizadas. Satélite: primeiro o céu para apontar a antena, depois as frequências, o waterfall do RTL-SDR (ao vivo com o receptor ligado) e o resto, com o status AMSAT no fim. Receptor RTL-SDR: frequência no topo, waterfall logo abaixo e a correção de Doppler depois.

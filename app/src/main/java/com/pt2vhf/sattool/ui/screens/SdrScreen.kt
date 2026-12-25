@@ -267,6 +267,23 @@ fun SdrScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onSstv: () -> U
                     stringResource(R.string.sdr_nominal, Doppler.formatMHz(onSat), signed(tuned - onSat)),
                     fontFamily = Mono, fontSize = 12.sp, color = TextDim,
                 )
+            }
+
+            // Spectrum and waterfall around the channel
+            Panel {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.sdr_spectrum), style = MaterialTheme.typography.labelSmall, color = TextDim, modifier = Modifier.weight(1f))
+                    frame?.let {
+                        Text("%.0f dBFS".format(it.levelDb), fontFamily = Mono, fontSize = 12.sp, color = if (it.squelchOpen) Signal else TextDim)
+                        Text(" ")
+                        Chip(stringResource(if (it.squelchOpen) R.string.sdr_audio_open else R.string.sdr_audio_muted), if (it.squelchOpen) Signal else TextDim)
+                    }
+                }
+                SpectrumView(frame, mode)
+            }
+
+            // Doppler correction and tuning inside the passband, below the waterfall
+            Panel {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.sdr_doppler), Modifier.weight(1f))
                     Switch(dopplerOn, { dopplerOn = it })
@@ -284,19 +301,6 @@ fun SdrScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onSstv: () -> U
                         modifier = Modifier.weight(1f).clickable { fineOffset = defaultOffset(tx) }, color = TextDim)
                     for (step in listOf(100, 1_000)) StepButton(signed(step.toLong())) { fineOffset += step }
                 }
-            }
-
-            // Spectrum and waterfall around the channel
-            Panel {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.sdr_spectrum), style = MaterialTheme.typography.labelSmall, color = TextDim, modifier = Modifier.weight(1f))
-                    frame?.let {
-                        Text("%.0f dBFS".format(it.levelDb), fontFamily = Mono, fontSize = 12.sp, color = if (it.squelchOpen) Signal else TextDim)
-                        Text(" ")
-                        Chip(stringResource(if (it.squelchOpen) R.string.sdr_audio_open else R.string.sdr_audio_muted), if (it.squelchOpen) Signal else TextDim)
-                    }
-                }
-                SpectrumView(frame, mode)
             }
 
             // Demodulator, volume and squelch
@@ -443,7 +447,7 @@ private fun TransmitterPicker(list: List<Transmitter>, current: Transmitter, onP
 
 /** Spectrum line and waterfall of the 48 kHz around the channel; the receiver keeps the signal in the middle. */
 @Composable
-private fun SpectrumView(frame: ReceiverFrame?, mode: SdrMode) {
+internal fun SpectrumView(frame: ReceiverFrame?, mode: SdrMode) {
     val waterfall = remember { Waterfall(COLUMNS, ROWS) }
     var version by remember { mutableIntStateOf(0) }
     var line by remember { mutableStateOf<FloatArray?>(null) }
