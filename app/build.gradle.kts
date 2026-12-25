@@ -13,7 +13,7 @@ android {
         applicationId = "com.pt2vhf.sattool"
         minSdk = 26
         targetSdk = 36
-        versionCode = 15
+        versionCode = 14
         versionName = "0.7.0"
     }
 
