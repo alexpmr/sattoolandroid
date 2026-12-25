@@ -85,5 +85,11 @@ adb shell input swipe 540 1700 540 900 500; sleep 3
 adb exec-out screencap -p > out/shot-5-receptor-doppler.png
 for i in 1 2 3; do adb shell input swipe 540 1700 540 700 400; sleep 1; done
 adb exec-out screencap -p > out/shot-6-receptor-fim.png
+adb shell input keyevent 4; sleep 4          # back to the satellite screen, receiver still on
+for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 540 700 540 1800 300; done
+sleep 2
+adb exec-out screencap -p > out/shot-7-satelite-topo-recebendo.png
+adb shell input swipe 540 1700 540 800 500; sleep 3
+adb exec-out screencap -p > out/shot-8-satelite-waterfall.png
 rm -f out/dump-*.xml
 exit 0
