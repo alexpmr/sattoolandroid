@@ -97,7 +97,6 @@ fun TrackScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onPoint: () -
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (pos != null) LivePanel(pos, pass, now)
-            AmsatPanel(vm, norad, tle.name, allowReport = true)
             ModeSelector(transmitters, settings.selectedTx[norad], pos?.rangeRateKmS ?: 0.0, onSelect = null)
             Panel {
                 val track = pass?.track.orEmpty()
@@ -138,6 +137,8 @@ fun TrackScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onPoint: () -
                     Text(" " + stringResource(R.string.sstv_receive))
                 }
             }
+            // AMSAT status of the last days, below the basic data and the actions
+            AmsatPanel(vm, norad, tle.name, allowReport = true)
         }
     }
     if (showLog) {

@@ -2,6 +2,16 @@
 
 Itens mais novos no topo. Cada versão enviada ao Google Play aumenta o `versionCode`.
 
+## v0.9.1 (versionCode 18), 25/12/2026
+
+- [x] **Nova ordem das telas** (pedido do Alex em 25/12/2026: "tela de waterfall, parte de correção de dopler, abaixo
+  do waterfall. tela principal do sat, status amsat abaixo. Deixar informações básicas e waterfall abaixo").
+  - Receptor RTL-SDR: estado e Ligar/Desligar, transmissor e frequência no topo; espectro e waterfall logo abaixo;
+    depois a correção de Doppler (chave, posição no transponder e ajuste fino); modo, volume, squelch e sintonizador
+    no fim.
+  - Tela do satélite: dados da passagem, modos, gráfico polar e botões primeiro; o status AMSAT foi para o fim.
+  - Sem permissão nova.
+
 ## v0.9.0 (versionCode 17), 25/12/2026
 
 - [x] **SSTV com o áudio do RTL-SDR** (Alex aprovou em 25/12/2026: "pode os 2"): com o receptor ligado, a tela
