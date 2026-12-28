@@ -77,7 +77,5 @@ adb exec-out screencap -p > out/shot-3-fo29-rx.png
 adb shell input swipe 540 1700 540 900 400; sleep 1
 adb exec-out screencap -p > out/shot-4-fo29-rx.png
 dump; cp /tmp/u.xml out/rx.xml
-adb shell run-as com.pt2vhf.sattool ls -la files > out/files.txt 2>&1
-adb shell run-as com.pt2vhf.sattool sh -c 'cat files/*tx* 2>/dev/null | head -c 100' >> out/files.txt 2>&1
 rm -f out/dump-*.xml
 exit 0
