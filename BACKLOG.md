@@ -181,4 +181,21 @@ Itens mais novos no topo. Cada versão enviada ao Google Play aumenta o `version
 
 ## Pendentes
 
-- (nenhum)
+- [ ] **Gravador do áudio do RTL-SDR, com salvar e compartilhar** (pedido do Alex em 29/12/2026: "um gravador para
+  gravar o áudio do SDR e permitir salvar e compartilhar"; registrado no backlog do Android e do Windows).
+  - Hoje o receptor (core/sdr, `SatReceiver`) só toca o áudio e o entrega ao SSTV (audioTap antes do squelch); nada é
+    gravado.
+  - Ideia: botão Gravar/Parar no receptor RTL-SDR (e na tela do satélite), arquivo WAV 16 bits mono com nome
+    `data_hora_NORAD_satélite`, que continua gravando com a tela apagada (o `SdrService` já mantém a recepção). Lista
+    de gravações com tocar, apagar, salvar (seletor de arquivos do sistema, sem permissão de armazenamento) e
+    compartilhar (`ACTION_SEND` pelo `FileProvider` que o Log já usa para o ADIF). Opcional: gravar a passagem
+    automaticamente do AOS ao LOS, como no Windows.
+  - Sem permissão nova esperada (o áudio sai do dongle, não do microfone).
+- [ ] **Elevação atual e tempo restante da passagem bem claros** (pedido do Alex em 29/12/2026: "informar com clareza
+  qual a elevação corrente e quanto tempo restante da passagem"; registrado no Android e no Windows).
+  - Hoje: na tela do satélite a elevação atual aparece no quadro "El" ao lado do Az, e o tempo restante aparece em
+    texto âmbar pequeno ("LOS −mm:ss") na linha dos chips, à direita. Na lista de passagens a passagem em andamento
+    mostra "LOS −" e a elevação **máxima**, não a atual.
+  - Ideia: durante a passagem, um destaque grande no topo com "EL 34° ↑ subindo / ↓ descendo" e "Faltam 6:12 para o
+    LOS" (cor pelo tempo que resta), e a elevação atual também na linha da passagem em andamento na lista, no receptor
+    RTL-SDR e na notificação do serviço.
