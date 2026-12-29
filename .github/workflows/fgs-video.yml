@@ -44,5 +44,5 @@ jobs:
         run: |
           ls -la out || exit 0
           TAG="fgs-video-${GITHUB_RUN_ID}"
-          gh release create "$TAG" out/* --draft --title "Teste FO-29 (rascunho, não publicar)" \
+          gh release create "$TAG" out/* --draft --title "Teste FO-29 0.9.2 (rascunho, não publicar)" \
             --notes "Gravado no emulador para a declaração de serviço em primeiro plano do Play Console." --target "$GITHUB_SHA"

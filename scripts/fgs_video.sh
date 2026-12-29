@@ -76,6 +76,14 @@ for i in 1 2; do adb shell input swipe 540 1700 540 900 400; sleep 1; done
 adb exec-out screencap -p > out/shot-3-fo29-rx.png
 adb shell input swipe 540 1700 540 900 400; sleep 1
 adb exec-out screencap -p > out/shot-4-fo29-rx.png
-dump; cp /tmp/u.xml out/rx.xml
+tap_text "Demo (simulated signal)" scroll
+for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 540 700 540 1800 300; done
+sleep 1
+tap_text "Start receiving"
+sleep 10
+adb shell input swipe 540 1700 540 1000 500; sleep 4
+adb exec-out screencap -p > out/shot-5-fo29-transponder.png
+adb shell input tap 300 1300; sleep 4
+adb exec-out screencap -p > out/shot-6-fo29-toque.png
 rm -f out/dump-*.xml
 exit 0
