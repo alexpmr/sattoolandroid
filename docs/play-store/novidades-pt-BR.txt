@@ -1,1 +1,1 @@
-Receptor RTL-SDR em transponders lineares (FO-29, RS-44, AO-7...): novo waterfall do transponder inteiro, que mostra onde estão as estações em SSB e CW. Toque numa estação para sintonizá-la.
+Correção: o app fechava no Android 9 e 10 logo depois de receber a localização (aparelhos com permissão de local concedida). Obrigado, PU4FOS, pelo relato e pelo logcat.
