@@ -2,6 +2,19 @@
 
 Itens mais novos no topo. Cada versão enviada ao Google Play aumenta o `versionCode`.
 
+## v0.9.2 (versionCode 19), 29/12/2026
+
+- [x] **Transponder linear no RTL-SDR** (relato do Alex em 28/12/2026 no FO-29: "o rx por sdr está fixo em FM" e "o
+  som é o mesmo de FM sempre"). No emulador o FO-29 já abria em USB, e trocar o modo troca o demodulador; o que se
+  ouvia era só o chiado do meio do transponder (435,850), sem estação ali, igual ao chiado do FM. O canal de ±20 kHz não
+  mostrava as estações espalhadas pelos 100 kHz do transponder.
+  - Novo painel **Transponder inteiro**: waterfall de toda a banda do transponder (com o Doppler da passagem), tirado da
+    captura de 960 kS/s do dongle; tocar numa estação sintoniza nela (em USB/LSB a portadora fica ~1,2 kHz ao lado do
+    toque). As bordas do transponder e o canal ouvido aparecem marcados. O erro de ppm do dongle também aparece ali.
+  - Core: `ReceiverFrame` ganhou `wideSpectrum`, `captureHz` e `captureRate` (FFT de 4096 pontos a cada 40 ms).
+    Teste `wideSpectrumShowsASignalAwayFromTheChannel`.
+  - Sem permissão nova. Falta teste com dongle real numa passagem do FO-29.
+
 ## v0.9.1 (versionCode 18), 25/12/2026
 
 - [x] **Nova ordem das telas** (pedido do Alex em 25/12/2026: "tela de waterfall, parte de correção de dopler, abaixo

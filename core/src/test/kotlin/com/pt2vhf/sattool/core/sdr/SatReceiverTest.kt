@@ -191,6 +191,26 @@ class SatReceiverTest {
     }
 
     @Test
+    fun wideSpectrumShowsASignalAwayFromTheChannel() {
+        // A USB station 30 kHz above the tuned point of a linear transponder, outside the 48 kHz channel view.
+        val station = nominal + 30_000
+        val source = SimulatorSource(SdrMode.USB, start, pace = false) { station }
+        var last: ReceiverFrame? = null
+        val rx = SatReceiver(
+            source, ReceiverControls(nominal, SdrMode.USB, dopplerOn = false, autoSquelch = false),
+            { null }, Capture(), clock = { source.timeMillis }, onFrame = { last = it },
+        )
+        rx.open()
+        repeat(50) { rx.step() }
+        val f = last!!
+        val wide = f.wideSpectrum!!
+        val peak = wide.indices.maxByOrNull { wide[it] }!!
+        val peakHz = f.captureHz + (peak - wide.size / 2).toLong() * f.captureRate / wide.size
+        assertTrue("peak at $peakHz, station at $station", abs(peakHz - (station + 1_000)) < 1_000)
+        assertTrue(f.captureHz < nominal && nominal - f.captureHz < f.captureRate / 2)
+    }
+
+    @Test
     fun modesForSatNogsTransmitters() {
         assertEquals(SdrMode.FM, SdrMode.forTransmitter("FM", false))
         assertEquals(SdrMode.FM, SdrMode.forTransmitter("AFSK", false))

@@ -36,6 +36,12 @@ class ReceiverFrame(
     val spectrum: FloatArray,
     /** Threshold in use, when there is one. */
     val squelchDb: Float?,
+    /** Spectrum of the whole capture in dBFS, DC (= [captureHz]) in the middle, to find signals in a transponder. */
+    val wideSpectrum: FloatArray? = null,
+    /** Ground frequency the dongle is tuned to: the middle of [wideSpectrum]. */
+    val captureHz: Long = 0L,
+    /** Width of [wideSpectrum] in Hz (the dongle sample rate). */
+    val captureRate: Int = 0,
 )
 
 /**
@@ -65,6 +71,7 @@ class SatReceiver(
     private val q = FloatArray(rate / 50)
     private val audio = FloatArray(AUDIO_RATE / 50)
     private val fft = SpectrumFft()
+    private val wide = SpectrumFft(WIDE_BINS)
     private val noise = NoiseSquelch()
     private var autoGain = AutoGain()
     private var gate = 0f
@@ -111,6 +118,7 @@ class SatReceiver(
             }
             dsp = ChannelDsp(rate, mode)
             fft.reset()
+            wide.reset()
             noise.reset()
         }
         if (c.mode != mode) {
@@ -122,6 +130,7 @@ class SatReceiver(
         val processor = dsp ?: return
         processor.offsetHz = (target - center).toDouble()
         source.read(i, q)
+        if (blocks % 2 == 0) wide.push(i, q, minOf(WIDE_BINS, i.size))
         val count = processor.process(i, q, i.size, audio)
         fft.push(processor.viewI, processor.viewQ, processor.viewCount)
         audioTap?.invoke(audio, count)
@@ -142,7 +151,13 @@ class SatReceiver(
         if (++blocks % 4 == 0 && fft.ready) {
             val spectrum = fft.average()
             noise.update(spectrum)
-            onFrame(ReceiverFrame(target, target - (c.nominalHz + c.fineOffsetHz), processor.levelDb, open, spectrum, threshold))
+            val wideSpectrum = if (wide.ready) wide.average() else null
+            onFrame(
+                ReceiverFrame(
+                    target, target - (c.nominalHz + c.fineOffsetHz), processor.levelDb, open, spectrum, threshold,
+                    wideSpectrum, center, rate,
+                ),
+            )
         }
     }
 
@@ -175,5 +190,7 @@ class SatReceiver(
         /** 20 ms blocks below the squelch before muting SSB/CW; other modes mute [HANG] times sooner. */
         const val QUIET = 40
         const val HANG = 5
+        /** Bins of the whole-capture spectrum: 234 Hz each at the dongle's 960 kS/s. */
+        const val WIDE_BINS = 4_096
     }
 }

@@ -183,6 +183,8 @@
     <string name="sdr_downlink">Downlink</string>
     <string name="sdr_nominal">No satélite %1$s · Doppler %2$s Hz</string>
     <string name="sdr_doppler">Correção de Doppler</string>
+    <string name="sdr_transponder_view">Transponder inteiro: toque numa estação para sintonizá-la</string>
+    <string name="sdr_transponder_off">Ligue o receptor para ver as estações no transponder.</string>
     <string name="sdr_passband">Posição no transponder</string>
     <string name="sdr_fine">Ajuste fino (toque no valor para zerar)</string>
     <string name="sdr_spectrum">Espectro do canal, ±20 kHz</string>
