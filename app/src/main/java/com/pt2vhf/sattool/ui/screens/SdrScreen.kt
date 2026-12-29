@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,6 +58,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -282,6 +284,22 @@ fun SdrScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onSstv: () -> U
                 SpectrumView(frame, mode)
             }
 
+            // Whole linear transponder: shows where the stations are; a tap tunes to one
+            val high0 = tx.downlinkHigh
+            if (high0 != null && high0 > tx.downlinkLow!! && high0 - tx.downlinkLow < 2_000_000) {
+                Panel {
+                    Text(stringResource(R.string.sdr_transponder_view), style = MaterialTheme.typography.labelSmall, color = TextDim)
+                    val shift = Doppler.downlinkHz(tx.downlinkLow, rr) - tx.downlinkLow
+                    PassbandView(frame, tx.downlinkLow + shift, high0 + shift, mode) { ground ->
+                        val f = frame ?: return@PassbandView
+                        // A tap lands on the middle of a voice signal; the suppressed carrier is about 1.2 kHz away.
+                        val carrier = when (mode) { SdrMode.USB -> ground - 1_200; SdrMode.LSB -> ground + 1_200; else -> ground }
+                        fineOffset += ((carrier - f.tunedHz) / 10 * 10).toInt()
+                    }
+                    if (frame == null) Text(stringResource(R.string.sdr_transponder_off), color = TextDim, fontSize = 12.sp)
+                }
+            }
+
             // Doppler correction and tuning inside the passband, below the waterfall
             Panel {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -489,6 +507,56 @@ internal fun SpectrumView(frame: ReceiverFrame?, mode: SdrMode) {
         Text("−20 kHz", fontFamily = Mono, fontSize = 10.sp, color = TextDim, modifier = Modifier.weight(1f))
         Text("0", fontFamily = Mono, fontSize = 10.sp, color = TextDim)
         Text("+20 kHz", fontFamily = Mono, fontSize = 10.sp, color = TextDim, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+    }
+}
+
+/** Waterfall of a whole linear transponder, from the full dongle capture; tap to tune. */
+@Composable
+private fun PassbandView(frame: ReceiverFrame?, lowHz: Long, highHz: Long, mode: SdrMode, onTap: (Long) -> Unit) {
+    val margin = maxOf((highHz - lowHz) / 8, 5_000L)
+    val from = lowHz - margin
+    val to = highHz + margin
+    val waterfall = remember { Waterfall(COLUMNS, ROWS) }
+    var version by remember { mutableIntStateOf(0) }
+    var floor by remember { mutableStateOf(Float.NaN) }
+    LaunchedEffect(frame) {
+        val wide = frame?.wideSpectrum ?: return@LaunchedEffect
+        val binHz = frame.captureRate.toDouble() / wide.size
+        val cols = FloatArray(COLUMNS) { c ->
+            val a = ((from + (to - from) * c / COLUMNS - frame.captureHz) / binHz).toInt() + wide.size / 2
+            val b = maxOf(a + 1, ((from + (to - from) * (c + 1) / COLUMNS - frame.captureHz) / binHz).toInt() + wide.size / 2)
+            var m = -200f
+            for (k in a until b) if (k in wide.indices && wide[k] > m) m = wide[k]
+            m
+        }
+        val sorted = cols.filter { it > -199f }.sorted()
+        if (sorted.isEmpty()) return@LaunchedEffect
+        val measured = sorted[sorted.size / 4]
+        floor = if (floor.isNaN()) measured else floor + 0.1f * (measured - floor)
+        waterfall.push(cols, floor - 2f, floor + 25f)
+        version++
+    }
+    val hzToX = { hz: Long, w: Float -> ((hz - from).toFloat() / (to - from)) * w }
+    Canvas(
+        Modifier.fillMaxWidth().height(120.dp).background(Night, RoundedCornerShape(8.dp))
+            .pointerInput(from, to) {
+                detectTapGestures { o -> onTap(from + ((to - from) * (o.x / size.width)).toLong()) }
+            },
+    ) {
+        if (version < 0) return@Canvas
+        val w = size.width
+        drawImage(waterfall.image, dstOffset = IntOffset(0, 0), dstSize = IntSize(w.toInt(), size.height.toInt()))
+        // transponder edges
+        for (edge in listOf(lowHz, highHz)) drawLine(TextDim, Offset(hzToX(edge, w), 0f), Offset(hzToX(edge, w), size.height), strokeWidth = 2f)
+        frame?.let { f ->
+            val a = hzToX(f.tunedHz + mode.low, w)
+            val b = hzToX(f.tunedHz + mode.high, w)
+            drawRect(Amber.copy(alpha = 0.35f), Offset(a, 0f), Size(maxOf(b - a, 3f), size.height))
+        }
+    }
+    Row(Modifier.fillMaxWidth()) {
+        Text(Doppler.formatMHz(lowHz), fontFamily = Mono, fontSize = 10.sp, color = TextDim, modifier = Modifier.weight(1f))
+        Text(Doppler.formatMHz(highHz), fontFamily = Mono, fontSize = 10.sp, color = TextDim)
     }
 }
 
