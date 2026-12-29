@@ -2,6 +2,17 @@
 
 Itens mais novos no topo. Cada versão enviada ao Google Play aumenta o `versionCode`.
 
+## v0.9.3 (versionCode 20), 29/12/2026
+
+- [x] **App fechava no Android 9 ao receber a localização** (relato e logcat do PU4FOS em 29/12/2026, Android 9:
+  abrir aceitando a localização fechava o app, e ele só voltava limpando os dados; sem a permissão funcionava).
+  Causa: `AbstractMethodError` em `LocationListener.onStatusChanged`. O listener de `LocationHelper.updates` era uma
+  lambda, que só implementa `onLocationChanged`; até o Android 10 os outros três métodos não têm implementação padrão.
+  Agora é um objeto com `onStatusChanged`, `onProviderEnabled` e `onProviderDisabled` vazios. Era o único
+  `LocationListener` do app. Sem permissão nova.
+  - Itens não fatais do mesmo log (`ClassNotFoundException java.lang.ClassValue` na inicialização do WorkManager,
+    aviso de Binder e hidden API) são mensagens informativas de bibliotecas e não derrubam o app.
+
 ## v0.9.2 (versionCode 19), 29/12/2026
 
 - [x] **Transponder linear no RTL-SDR** (relato do Alex em 28/12/2026 no FO-29: "o rx por sdr está fixo em FM" e "o

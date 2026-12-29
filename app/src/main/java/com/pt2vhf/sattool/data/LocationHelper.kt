@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.os.Bundle
 import android.os.Looper
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.channels.awaitClose
@@ -37,7 +38,21 @@ object LocationHelper {
             return@callbackFlow
         }
         lastKnown(context)?.let { trySend(it) }
-        val listener = LocationListener { trySend(it) }
+        // Full object, not a SAM lambda: before Android 11 (API 30) onStatusChanged, onProviderEnabled and
+        // onProviderDisabled are abstract, and a lambda leaves them out. Android 9/10 then crash with
+        // AbstractMethodError on the first fix (reported by PU4FOS on Android 9, 29/12/2026).
+        val listener = object : LocationListener {
+            override fun onLocationChanged(location: Location) {
+                trySend(location)
+            }
+
+            @Deprecated("Deprecated in API 29")
+            override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+
+            override fun onProviderEnabled(provider: String) {}
+
+            override fun onProviderDisabled(provider: String) {}
+        }
         val providers = lm.getProviders(true).filter { it == LocationManager.GPS_PROVIDER || it == LocationManager.NETWORK_PROVIDER }
         for (p in providers) {
             runCatching { lm.requestLocationUpdates(p, 30_000L, 100f, listener, Looper.getMainLooper()) }
