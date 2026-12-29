@@ -186,6 +186,8 @@
     <string name="sdr_downlink">Downlink</string>
     <string name="sdr_nominal">On the satellite %1$s · Doppler %2$s Hz</string>
     <string name="sdr_doppler">Doppler correction</string>
+    <string name="sdr_transponder_view">Whole transponder: tap a station to tune it</string>
+    <string name="sdr_transponder_off">Start receiving to see the stations in the transponder.</string>
     <string name="sdr_passband">Position in the transponder</string>
     <string name="sdr_fine">Fine tuning (tap the value to reset)</string>
     <string name="sdr_spectrum">Channel spectrum, ±20 kHz</string>
