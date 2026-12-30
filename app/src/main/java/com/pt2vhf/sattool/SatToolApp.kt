@@ -18,6 +18,9 @@ class AppContainer(context: Context) {
     val sstv = SstvReceiver(context)
     val amsat = com.pt2vhf.sattool.data.AmsatRepository(context)
     val sdr = com.pt2vhf.sattool.sdr.SdrController()
+    val recorder = com.pt2vhf.sattool.record.RecordingController(context, sdr, settings)
+    val aprs = com.pt2vhf.sattool.aprs.AprsMonitor()
+    val station = com.pt2vhf.sattool.station.StationController()
 }
 
 class SatToolApp : Application() {
@@ -34,6 +37,9 @@ class SatToolApp : Application() {
         container.sdr.onActive = { active, title ->
             if (active) com.pt2vhf.sattool.sdr.SdrService.start(this, title) else com.pt2vhf.sattool.sdr.SdrService.stop(this)
         }
+        container.sdr.recordTap = { a, n -> container.recorder.onAudio(a, n) }
+        container.sdr.packetTap = { a, n -> container.aprs.onAudio(a, n) }
+        container.recorder.watch()
         RefreshWorker.schedulePeriodic(this)
     }
 

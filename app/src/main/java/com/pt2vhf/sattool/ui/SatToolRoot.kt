@@ -157,12 +157,14 @@ private fun MainNav(vm: MainViewModel, trackRequest: Int, onTrackHandled: () -> 
             composable("track/{norad}", arguments = listOf(navArgument("norad") { type = NavType.IntType })) {
                 val norad = it.arguments?.getInt("norad") ?: 0
                 TrackScreen(vm, norad, onBack = { nav.popBackStack() }, onPoint = { nav.navigate("point/$norad") }, onSstv = { nav.navigate("sstv/$norad") },
-                    onSdr = { nav.navigate("sdr/$norad") })
+                    onSdr = { nav.navigate("sdr/$norad") }, onRecordings = { nav.navigate("recordings") })
             }
             composable("sdr/{norad}", arguments = listOf(navArgument("norad") { type = NavType.IntType })) {
                 val norad = it.arguments?.getInt("norad") ?: 0
-                SdrScreen(vm, norad, onBack = { nav.popBackStack() }, onSstv = { nav.navigate("sstv/$norad") })
+                SdrScreen(vm, norad, onBack = { nav.popBackStack() }, onSstv = { nav.navigate("sstv/$norad") },
+                    onRecordings = { nav.navigate("recordings") })
             }
+            composable("recordings") { com.pt2vhf.sattool.ui.screens.RecordingsScreen(onBack = { nav.popBackStack() }) }
             composable("sstv/{norad}", arguments = listOf(navArgument("norad") { type = NavType.IntType })) {
                 SstvScreen(vm, it.arguments?.getInt("norad") ?: 0, onBack = { nav.popBackStack() })
             }

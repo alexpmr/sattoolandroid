@@ -61,6 +61,11 @@ class SatReceiver(
     @Volatile var controls: ReceiverControls = initial
     /** Gets every demodulated block before volume and squelch (for the SSTV decoder). Called on the receiver thread. */
     @Volatile var audioTap: ((FloatArray, Int) -> Unit)? = null
+    /**
+     * Gets every block as it is heard (after the squelch) but before the volume, so a recording does not
+     * depend on how loud the phone is playing. Called on the receiver thread.
+     */
+    @Volatile var recordTap: ((FloatArray, Int) -> Unit)? = null
     val rate = source.rate
 
     private var center = 0L
@@ -75,6 +80,7 @@ class SatReceiver(
     private val noise = NoiseSquelch()
     private var autoGain = AutoGain()
     private var gate = 0f
+    private val heard = FloatArray(AUDIO_RATE / 50)
     private var quietBlocks = QUIET
     private var blocks = 0
     @Volatile private var closed = false
@@ -141,11 +147,15 @@ class SatReceiver(
         val stepUp = if (mode.linear) 1 else HANG
         quietBlocks = if (threshold == null || processor.levelDb >= threshold) 0 else minOf(quietBlocks + stepUp, QUIET)
         val open = quietBlocks < QUIET
-        val targetGain = if (open) c.volume else 0f
+        // The gate opens and closes smoothly; the volume applies on top, so the recording keeps its level.
+        val targetGate = if (open) 1f else 0f
+        val volume = c.volume
         for (n in 0 until count) {
-            gate += (targetGain - gate) * 0.014f
-            audio[n] *= gate
+            gate += (targetGate - gate) * 0.014f
+            heard[n] = audio[n] * gate
+            audio[n] = heard[n] * volume
         }
+        recordTap?.invoke(heard, count)
         sink.write(audio, count)
 
         if (++blocks % 4 == 0 && fft.ready) {

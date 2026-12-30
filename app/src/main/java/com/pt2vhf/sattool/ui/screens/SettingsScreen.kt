@@ -63,6 +63,9 @@ fun SettingsScreen(vm: MainViewModel) {
     var lon by remember { mutableStateOf("") }
     var alt by remember { mutableStateOf("") }
     var qrz by remember { mutableStateOf("") }
+    var grid by remember { mutableStateOf("") }
+    var rig by remember { mutableStateOf("") }
+    var rotor by remember { mutableStateOf("") }
     var loaded by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         val st = context.container.settings.current()
@@ -72,6 +75,8 @@ fun SettingsScreen(vm: MainViewModel) {
             email = s.email
             lat = s.latDeg.toString(); lon = s.lonDeg.toString(); alt = s.altM.roundToInt().toString()
             qrz = s.qrzApiKey
+            rig = s.rigAddress
+            rotor = s.rotorAddress
             loaded = true
         }
     }
@@ -123,7 +128,43 @@ fun SettingsScreen(vm: MainViewModel) {
                             vm.updateSettings { it.copy(latDeg = la, lonDeg = lo, altM = al) }
                         }
                     }) { Text(stringResource(R.string.save_location)) }
+                    // Station by Maidenhead locator, as in the Windows app (centre of the square)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedTextField(
+                            grid, { grid = it.trim().take(6) }, label = { Text(stringResource(R.string.locator)) }, singleLine = true,
+                            modifier = Modifier.weight(1f), isError = grid.isNotEmpty() && Maidenhead.toLatLon(grid) == null,
+                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
+                        )
+                        Button(onClick = {
+                            Maidenhead.toLatLon(grid)?.let { (la, lo) ->
+                                lat = "%.5f".format(java.util.Locale.ROOT, la); lon = "%.5f".format(java.util.Locale.ROOT, lo)
+                                vm.updateSettings { it.copy(latDeg = la, lonDeg = lo) }
+                            }
+                        }, enabled = Maidenhead.toLatLon(grid) != null) { Text(stringResource(R.string.use_locator)) }
+                    }
                 }
+            }
+            Panel {
+                Text(stringResource(R.string.rec_settings), style = MaterialTheme.typography.titleMedium)
+                SwitchRow(stringResource(R.string.rec_each_pass), s.recordEachPass) { v -> vm.updateSettings { it.copy(recordEachPass = v) } }
+                SwitchRow(stringResource(R.string.rec_with_video), s.recordVideo) { v -> vm.updateSettings { it.copy(recordVideo = v) } }
+                Text(stringResource(R.string.rec_settings_help), color = TextDim, fontSize = 12.sp)
+            }
+            Panel {
+                Text(stringResource(R.string.station_title), style = MaterialTheme.typography.titleMedium)
+                OutlinedTextField(
+                    rig, { rig = it.trim(); vm.updateSettings { st -> st.copy(rigAddress = rig) } },
+                    label = { Text(stringResource(R.string.station_rig_address)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text("192.168.0.10:4532") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                )
+                OutlinedTextField(
+                    rotor, { rotor = it.trim(); vm.updateSettings { st -> st.copy(rotorAddress = rotor) } },
+                    label = { Text(stringResource(R.string.station_rotor_address)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text("192.168.0.10:4533") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                )
+                Text(stringResource(R.string.station_settings_help), color = TextDim, fontSize = 12.sp)
             }
             Panel {
                 Text(stringResource(R.string.passes_settings), style = MaterialTheme.typography.titleMedium)

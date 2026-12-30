@@ -38,6 +38,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pt2vhf.sattool.R
 import com.pt2vhf.sattool.core.AmsatBadge
 import com.pt2vhf.sattool.core.Pass
+import com.pt2vhf.sattool.core.elevationAt
 import com.pt2vhf.sattool.ui.components.AmsatBadgeChip
 import com.pt2vhf.sattool.ui.MainViewModel
 import com.pt2vhf.sattool.ui.components.CategoryChips
@@ -122,6 +123,14 @@ private fun NextPassHero(p: Pass, now: Long, badge: AmsatBadge?, inUse: Long?, o
             fontSize = 40.sp,
             color = if (inProgress) Signal else Amber,
         )
+        // During the pass: the elevation right now, as big as the countdown would deserve
+        p.elevationAt(now)?.let { el ->
+            Text(
+                stringResource(R.string.elevation_now) + " " + Fmt.roundDeg(el) + "  " +
+                    if (now < p.tcaMillis) "↑ " + stringResource(R.string.pass_rising) else "↓ " + stringResource(R.string.pass_falling),
+                fontFamily = Mono, fontSize = 22.sp, color = Signal,
+            )
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Text("${Fmt.shortTime(p.aosMillis)} → ${Fmt.shortTime(p.losMillis)}", fontFamily = Mono)
             Text("${stringResource(R.string.max_el)} ${Fmt.roundDeg(p.maxElevationDeg)}", fontFamily = Mono, color = Sky)
@@ -158,11 +167,18 @@ private fun PassRow(p: Pass, now: Long, badge: AmsatBadge?, inUse: Long?, onClic
             }
             Spacer(Modifier.width(8.dp))
             Column(horizontalAlignment = Alignment.End) {
-                Text(Fmt.roundDeg(p.maxElevationDeg), fontFamily = Mono, fontSize = 24.sp, color = elColor(p.maxElevationDeg))
-                Text(
-                    if (inProgress) stringResource(R.string.now_short) else "−" + Fmt.countdown(p.aosMillis - now),
-                    fontFamily = Mono, fontSize = 12.sp, color = if (inProgress) Signal else TextDim,
-                )
+                val elNow = if (inProgress) p.elevationAt(now) else null
+                if (elNow != null) {
+                    // In progress: elevation now (not the maximum) and the time to LOS
+                    Text("EL " + Fmt.roundDeg(elNow) + if (now < p.tcaMillis) "↑" else "↓", fontFamily = Mono, fontSize = 24.sp, color = Signal)
+                    Text("LOS −" + Fmt.countdown(p.losMillis - now), fontFamily = Mono, fontSize = 12.sp, color = Signal)
+                } else {
+                    Text(Fmt.roundDeg(p.maxElevationDeg), fontFamily = Mono, fontSize = 24.sp, color = elColor(p.maxElevationDeg))
+                    Text(
+                        if (inProgress) stringResource(R.string.now_short) else "−" + Fmt.countdown(p.aosMillis - now),
+                        fontFamily = Mono, fontSize = 12.sp, color = if (inProgress) Signal else TextDim,
+                    )
+                }
             }
         }
     }
