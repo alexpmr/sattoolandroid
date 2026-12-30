@@ -1,0 +1,27 @@
+== out/rec/20261230-225843UTC_25544_ISS-ZARYA.mp4
+codec_name=aac
+profile=LC
+sample_rate=48000
+channels=1
+avg_frame_rate=0/0
+duration=40.213333
+bit_rate=48071
+codec_name=h264
+profile=Constrained Baseline
+width=544
+height=960
+avg_frame_rate=34560000/4683689
+duration=52.040989
+bit_rate=928691
+duration=52.076989
+size=6300771
+== out/rec/20261230-225941UTC_25544_ISS-ZARYA.m4a
+codec_name=aac
+profile=LC
+sample_rate=48000
+channels=1
+avg_frame_rate=0/0
+duration=25.834667
+bit_rate=48116
+duration=25.834667
+size=164132
