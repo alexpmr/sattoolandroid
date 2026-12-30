@@ -83,7 +83,8 @@ class SdrController {
             rangeRate = { t -> runCatching { tracker.position(observer(), t).rangeRateKmS }.getOrNull() },
             sink = sink,
             onFrame = { f ->
-                frameListener?.invoke(f)
+                // The video must never stop the reception (v0.10.1)
+                runCatching { frameListener?.invoke(f) }
                 _state.update { if (it.norad == norad) it.copy(frame = f) else it }
             },
         )
@@ -91,7 +92,7 @@ class SdrController {
             audioTap?.invoke(a, n)
             packetTap?.invoke(a, n)
         }
-        rx.recordTap = { a, n -> recordTap?.invoke(a, n) }
+        rx.recordTap = { a, n -> runCatching { recordTap?.invoke(a, n) } }
         session = Session(norad, tle, observer) { rx.controls.mode.label }
         receiver = rx
         _state.value = SdrState(SdrStatus.STARTING, norad, device = device)

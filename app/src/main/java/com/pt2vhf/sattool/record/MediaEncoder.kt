@@ -24,7 +24,7 @@ class MediaEncoder(
     private val draw: (Canvas) -> Unit = {},
     private val onFailed: (Throwable) -> Unit = {},
 ) {
-    data class VideoSpec(val width: Int = 540, val height: Int = 960, val fps: Int = 10, val bitRate: Int = 400_000)
+    data class VideoSpec(val width: Int = 544, val height: Int = 960, val fps: Int = 10, val bitRate: Int = 400_000)
 
     private val queue = ArrayBlockingQueue<ShortArray>(400) // 8 s of 20 ms blocks
     @Volatile private var stopping = false
@@ -94,18 +94,29 @@ class MediaEncoder(
             try {
                 v.configure(vf, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
             } catch (e: Exception) {
-                // Some encoders refuse the explicit profile/level; the default is Baseline or Main anyway.
+                // Some encoders refuse the explicit profile/level or the bit rate mode; the default is Baseline or
+                // Main anyway. A codec that refused a configuration must be reset before the next try.
+                v.reset()
                 vf.removeKey(MediaFormat.KEY_PROFILE)
                 vf.removeKey(MediaFormat.KEY_LEVEL)
+                vf.removeKey(MediaFormat.KEY_BITRATE_MODE)
                 v.configure(vf, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
             }
             surface = v.createInputSurface()
             videoCodec = v
         }
         val muxer = MediaMuxer(file.path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+        var gl: EglFrameWriter? = null
+        var frameBitmap: android.graphics.Bitmap? = null
+        var frameCanvas: Canvas? = null
         val tracks = Tracks(muxer, expectVideo = videoCodec != null)
         audio.start()
         videoCodec?.start()
+        if (video != null && surface != null) {
+            gl = EglFrameWriter(surface, video.width, video.height)
+            frameBitmap = android.graphics.Bitmap.createBitmap(video.width, video.height, android.graphics.Bitmap.Config.ARGB_8888)
+            frameCanvas = Canvas(frameBitmap)
+        }
 
         val startUs = System.nanoTime() / 1_000
         var nextFrameUs = startUs
@@ -154,8 +165,9 @@ class MediaEncoder(
                     } else if (!tracks.videoInputDone && nowUs >= nextFrameUs) {
                         nextFrameUs += 1_000_000L / video!!.fps
                         if (nextFrameUs < nowUs) nextFrameUs = nowUs + 1_000_000L / video.fps
-                        val canvas = s.lockHardwareCanvas()
-                        try { draw(canvas) } finally { s.unlockCanvasAndPost(canvas) }
+                        // Software Canvas into a Bitmap, then OpenGL ES onto the encoder surface (see EglFrameWriter)
+                        draw(frameCanvas!!)
+                        gl!!.write(frameBitmap!!, System.nanoTime())
                     }
                 }
                 // 3. drain encoders
@@ -163,6 +175,7 @@ class MediaEncoder(
                 if (v != null && !videoEos) videoEos = tracks.drain(v, info, isVideo = true, baseUs = startUs)
             }
         } finally {
+            runCatching { gl?.release() }
             runCatching { audio.stop() }
             runCatching { audio.release() }
             runCatching { videoCodec?.stop() }
