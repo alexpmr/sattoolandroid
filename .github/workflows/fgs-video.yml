@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   video:
@@ -48,6 +48,12 @@ jobs:
             case "$f" in *.mp4) ffmpeg -v error -ss 15 -i "$f" -frames:v 1 "out/frame-$(basename "$f").png" ;; esac
           done
           cat out/ffprobe.txt || true
+      - name: Push screenshots to the scratch branch
+        if: always()
+        run: |
+          mkdir -p shots && cp out/*.png out/ffprobe.txt shots/ 2>/dev/null || true
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add shots && git commit -m "shots [skip ci]" && git push origin HEAD:${GITHUB_REF_NAME} || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
