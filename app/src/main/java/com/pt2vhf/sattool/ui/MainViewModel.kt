@@ -131,6 +131,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private var passJob: Job? = null
 
     init {
+        // v0.10.0: the default satellites of the Windows app join the favorites once.
+        viewModelScope.launch { c.settings.addWindowsDefaultsOnce() }
         // Callsign and e-mail to www.pt2vhf.com, like the other PT2VHF apps; waits for edits in Settings to settle.
         viewModelScope.launch {
             c.settings.settings.map { it.callsign to it.email }.distinctUntilChanged().collectLatest {

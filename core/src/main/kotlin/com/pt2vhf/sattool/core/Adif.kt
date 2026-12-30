@@ -108,4 +108,22 @@ object Maidenhead {
         }
         return sb.toString()
     }
+
+    /** Centre of a 4- or 6-character locator (e.g. GH64 or GH64fe), or null when it is not one. */
+    fun toLatLon(locator: String): Pair<Double, Double>? {
+        val g = locator.trim().uppercase()
+        if (g.length != 4 && g.length != 6) return null
+        if (g[0] !in 'A'..'R' || g[1] !in 'A'..'R' || !g[2].isDigit() || !g[3].isDigit()) return null
+        var lon = (g[0] - 'A') * 20.0 + (g[2] - '0') * 2.0 - 180.0
+        var lat = (g[1] - 'A') * 10.0 + (g[3] - '0') * 1.0 - 90.0
+        if (g.length == 6) {
+            if (g[4] !in 'A'..'X' || g[5] !in 'A'..'X') return null
+            lon += (g[4] - 'A') * (2.0 / 24) + 1.0 / 24
+            lat += (g[5] - 'A') * (1.0 / 24) + 0.5 / 24
+        } else {
+            lon += 1.0
+            lat += 0.5
+        }
+        return lat to lon
+    }
 }

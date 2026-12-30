@@ -36,11 +36,22 @@ class SdrController {
     private var receiver: SatReceiver? = null
 
     /** Demodulated audio before volume and squelch, 48 kHz; for the SSTV decoder. */
-    var audioTap: ((FloatArray, Int) -> Unit)? = null
-        set(value) {
-            field = value
-            receiver?.audioTap = value
-        }
+    @Volatile var audioTap: ((FloatArray, Int) -> Unit)? = null
+
+    /** Same audio as [audioTap], for the APRS decoder (both can run at once). */
+    @Volatile var packetTap: ((FloatArray, Int) -> Unit)? = null
+
+    /** Audio as heard (after the squelch, before the volume), 48 kHz; for the recorder and the APRS decoder. */
+    @Volatile var recordTap: ((FloatArray, Int) -> Unit)? = null
+
+    /** Every receiver frame, on the receiver thread (the pass video draws its waterfall from them). */
+    @Volatile var frameListener: ((ReceiverFrame) -> Unit)? = null
+
+    /** What is being received: satellite, orbit and observer, for the recorder, the video and the notification. */
+    class Session(val norad: Int, val tle: Tle, val observer: () -> Observer, val modeLabel: () -> String)
+
+    @Volatile var session: Session? = null
+        private set
 
     /** Told when reception starts (true) and ends (false); the app keeps a foreground service meanwhile. */
     var onActive: ((active: Boolean, title: String?) -> Unit)? = null
@@ -71,9 +82,17 @@ class SdrController {
             source, controls,
             rangeRate = { t -> runCatching { tracker.position(observer(), t).rangeRateKmS }.getOrNull() },
             sink = sink,
-            onFrame = { f -> _state.update { if (it.norad == norad) it.copy(frame = f) else it } },
+            onFrame = { f ->
+                frameListener?.invoke(f)
+                _state.update { if (it.norad == norad) it.copy(frame = f) else it }
+            },
         )
-        rx.audioTap = audioTap
+        rx.audioTap = { a, n ->
+            audioTap?.invoke(a, n)
+            packetTap?.invoke(a, n)
+        }
+        rx.recordTap = { a, n -> recordTap?.invoke(a, n) }
+        session = Session(norad, tle, observer) { rx.controls.mode.label }
         receiver = rx
         _state.value = SdrState(SdrStatus.STARTING, norad, device = device)
         onActive?.invoke(true, tle.name)
@@ -82,6 +101,7 @@ class SdrController {
             onError = { e ->
                 if (receiver === rx) {
                     receiver = null
+                    session = null
                     onActive?.invoke(false, null)
                 }
                 _state.update { if (it.norad == norad) it.copy(status = SdrStatus.ERROR, error = e, frame = null) else it }
@@ -101,6 +121,7 @@ class SdrController {
         receiver?.close()
         if (receiver != null) onActive?.invoke(false, null)
         receiver = null
+        session = null
         _state.update { SdrState(SdrStatus.OFF, it.norad) }
     }
 

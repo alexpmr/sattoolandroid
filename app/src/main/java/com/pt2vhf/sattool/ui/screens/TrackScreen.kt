@@ -51,6 +51,7 @@ import com.pt2vhf.sattool.ui.MainViewModel
 import com.pt2vhf.sattool.ui.components.Chip
 import com.pt2vhf.sattool.ui.components.Fmt
 import com.pt2vhf.sattool.ui.components.Panel
+import com.pt2vhf.sattool.ui.components.PassBanner
 import com.pt2vhf.sattool.ui.components.PolarPlot
 import com.pt2vhf.sattool.ui.components.Readout
 import com.pt2vhf.sattool.ui.components.ScreenHeader
@@ -63,7 +64,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-fun TrackScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onPoint: () -> Unit, onSstv: () -> Unit, onSdr: () -> Unit = {}) {
+fun TrackScreen(
+    vm: MainViewModel, norad: Int, onBack: () -> Unit, onPoint: () -> Unit, onSstv: () -> Unit, onSdr: () -> Unit = {},
+    onRecordings: () -> Unit = {},
+) {
     val tles by vm.repository.tles.collectAsStateWithLifecycle()
     val txMap by vm.repository.transmitters.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
@@ -100,6 +104,8 @@ fun TrackScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onPoint: () -
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            // 0. Elevation now and time left, big (countdown and beeps before AOS)
+            PassBanner(pass, pos?.elevationDeg, now)
             // 1. The satellite in the sky, to point the antenna
             Panel {
                 if (pos != null) PointingRows(pos, pass, now)
@@ -118,9 +124,11 @@ fun TrackScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onPoint: () -
             // 2. Frequencies with Doppler
             ModeSelector(transmitters, settings.selectedTx[norad], pos?.rangeRateKmS ?: 0.0, onSelect = null)
             // 3. Waterfall of the RTL-SDR receiver (live while it is on for this satellite)
-            WaterfallPanel(norad, onSdr)
+            WaterfallPanel(norad, onSdr, onRecordings)
             // 4. The rest
             if (pos != null) LivePanel(pos)
+            StationPanel(norad, tle, transmitters.selectFor(settings.selectedTx[norad]), { vm.observer.value.observer },
+                settings.rigAddress, settings.rotorAddress)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Button(onClick = onPoint, modifier = Modifier.weight(1f)) {
                     Icon(Icons.Filled.Explore, null)
@@ -195,7 +203,7 @@ private fun LivePanel(pos: SatPosition) {
 
 /** Live waterfall of the RTL-SDR when it is receiving this satellite; otherwise the button that opens the receiver. */
 @Composable
-private fun WaterfallPanel(norad: Int, onSdr: () -> Unit) {
+private fun WaterfallPanel(norad: Int, onSdr: () -> Unit, onRecordings: () -> Unit) {
     val sdr = LocalContext.current.container.sdr
     val state by sdr.state.collectAsStateWithLifecycle()
     val frame = state.frame.takeIf { state.norad == norad && state.status == SdrStatus.ON }
@@ -206,6 +214,7 @@ private fun WaterfallPanel(norad: Int, onSdr: () -> Unit) {
                 Text("%.0f dBFS".format(frame.levelDb), fontFamily = Mono, fontSize = 12.sp, color = if (frame.squelchOpen) Signal else TextDim)
             }
             SpectrumView(frame, sdr.mode ?: SdrMode.FM)
+            RecordControls(receiving = true, onOpenList = onRecordings)
         }
         Button(onClick = onSdr, modifier = Modifier.fillMaxWidth()) {
             Icon(Icons.Filled.Radio, null)

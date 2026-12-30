@@ -91,6 +91,10 @@ import com.pt2vhf.sattool.ui.MainViewModel
 import com.pt2vhf.sattool.ui.components.Chip
 import com.pt2vhf.sattool.ui.components.Fmt
 import com.pt2vhf.sattool.ui.components.Panel
+import com.pt2vhf.sattool.ui.components.PassBanner
+import androidx.compose.runtime.produceState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.pt2vhf.sattool.ui.components.Readout
 import com.pt2vhf.sattool.ui.components.ScreenHeader
 import com.pt2vhf.sattool.ui.theme.Alert
@@ -104,7 +108,7 @@ import kotlin.math.roundToInt
 
 /** Listens to the selected satellite with an RTL-SDR dongle, following the Doppler shift during the pass. */
 @Composable
-fun SdrScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onSstv: () -> Unit = {}) {
+fun SdrScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onSstv: () -> Unit = {}, onRecordings: () -> Unit = {}) {
     val context = LocalContext.current
     val sdr = context.container.sdr
     val tles by vm.repository.tles.collectAsStateWithLifecycle()
@@ -165,6 +169,13 @@ fun SdrScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onSstv: () -> U
     val running = state.norad == norad && (state.status == SdrStatus.ON || state.status == SdrStatus.STARTING)
     val tracker = remember(tle) { Tracker(tle) }
     val pos = remember(now, tracker, obs) { runCatching { tracker.position(obs.observer, now) }.getOrNull() }
+    val pass by produceState<com.pt2vhf.sattool.core.Pass?>(null, tle, obs, now / 60_000) {
+        value = withContext(Dispatchers.Default) {
+            runCatching {
+                com.pt2vhf.sattool.core.PassPredictor(Tracker(tle), obs.observer).nextPasses(System.currentTimeMillis(), 48.0, 0.0, 1).firstOrNull()
+            }.getOrNull()
+        }
+    }
     val observer = { vm.observer.value.observer }
 
     var usbPort by rememberSaveable { mutableIntStateOf(0) }
@@ -219,6 +230,8 @@ fun SdrScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onSstv: () -> U
                 Panel { Text(stringResource(R.string.sdr_no_downlink), color = TextDim) }
                 return@Column
             }
+            // Elevation now and time left, big
+            PassBanner(pass, pos?.elevationDeg, now)
             // Status and pass
             Panel {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -252,6 +265,7 @@ fun SdrScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onSstv: () -> U
                     }
                     Text(stringResource(R.string.sdr_background), color = TextDim, fontSize = 12.sp)
                 }
+                RecordControls(receiving = running && state.status == SdrStatus.ON, onOpenList = onRecordings)
             }
 
             // Frequency
@@ -299,6 +313,11 @@ fun SdrScreen(vm: MainViewModel, norad: Int, onBack: () -> Unit, onSstv: () -> U
                     if (frame == null) Text(stringResource(R.string.sdr_transponder_off), color = TextDim, fontSize = 12.sp)
                 }
             }
+
+            // APRS / AX.25 decoded from the audio (AFSK 1200), as in the Windows app
+            val packetTx = tx.mode.orEmpty().contains("AFSK", true) || tx.description.contains("APRS", true) ||
+                tx.description.contains("digipeater", true) || tx.description.contains("packet", true)
+            if (packetTx || mode == SdrMode.FM) AprsPanel(norad, state.norad == norad && state.status == SdrStatus.ON, defaultOn = packetTx)
 
             // Doppler correction and tuning inside the passband, below the waterfall
             Panel {

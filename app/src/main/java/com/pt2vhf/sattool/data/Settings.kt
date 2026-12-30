@@ -49,10 +49,24 @@ data class AppSettings(
     val sdrPpm: Int = 0,
     val sdrBiasTee: Boolean = false,
     val sdrVolume: Float = 0.7f,
+    /** Record each pass from AOS to LOS while the RTL-SDR is on (as in the SAT Tool for Windows). */
+    val recordEachPass: Boolean = false,
+    /** Recordings include the video (waterfall and pass data), not only the audio. */
+    val recordVideo: Boolean = false,
+    /** Hamlib rigctld "host:port" (radio with Doppler), empty = not used. */
+    val rigAddress: String = "",
+    /** Hamlib rotctld "host:port" (az/el rotor), empty = not used. */
+    val rotorAddress: String = "",
 ) {
     companion object {
-        /** ISS, SO-50, AO-7, RS-44, AO-27, IO-117 (GreenCube), PO-101 (Diwata-2) */
-        val DEFAULT_FAVORITES = setOf(25544, 27607, 7530, 44909, 22825, 53106, 43678)
+        /**
+         * Satellites the SAT Tool for Windows marks by default that the phone did not: IO-86, FO-29, SONATE-2,
+         * LUČA-1 and SO-131 (UNNE-1B / HADES-E2). Added once to existing installs (v0.10.0).
+         */
+        val WINDOWS_DEFAULTS = setOf(40931, 24278, 59112, 67287, 101101)
+
+        /** Declared after [WINDOWS_DEFAULTS] (initialization order). ISS, SO-50, AO-7, RS-44, AO-27, IO-117 (GreenCube), PO-101 (Diwata-2), and the defaults of the Windows app. */
+        val DEFAULT_FAVORITES = setOf(25544, 27607, 7530, 44909, 22825, 53106, 43678) + WINDOWS_DEFAULTS
     }
 }
 
@@ -83,6 +97,11 @@ class SettingsStore(private val context: Context) {
         val sdrPpm = intPreferencesKey("sdr_ppm")
         val sdrBiasTee = booleanPreferencesKey("sdr_bias_tee")
         val sdrVolume = doublePreferencesKey("sdr_volume")
+        val recordEachPass = booleanPreferencesKey("record_each_pass")
+        val recordVideo = booleanPreferencesKey("record_video")
+        val rigAddress = stringPreferencesKey("rig_address")
+        val rotorAddress = stringPreferencesKey("rotor_address")
+        val windowsDefaultsAdded = booleanPreferencesKey("windows_defaults_v0100")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { read(it) }
@@ -115,6 +134,22 @@ class SettingsStore(private val context: Context) {
             p[K.sdrPpm] = n.sdrPpm
             p[K.sdrBiasTee] = n.sdrBiasTee
             p[K.sdrVolume] = n.sdrVolume.toDouble()
+            p[K.recordEachPass] = n.recordEachPass
+            p[K.recordVideo] = n.recordVideo
+            p[K.rigAddress] = n.rigAddress
+            p[K.rotorAddress] = n.rotorAddress
+        }
+    }
+
+    /**
+     * Adds the Windows default satellites to the favorites of an existing install, once; removing them later
+     * is respected. A new install already gets them in [AppSettings.DEFAULT_FAVORITES].
+     */
+    suspend fun addWindowsDefaultsOnce() {
+        context.dataStore.edit { p ->
+            if (p[K.windowsDefaultsAdded] == true) return@edit
+            p[K.favorites]?.let { stored -> p[K.favorites] = stored + AppSettings.WINDOWS_DEFAULTS.map { it.toString() } }
+            p[K.windowsDefaultsAdded] = true
         }
     }
 
@@ -157,6 +192,10 @@ class SettingsStore(private val context: Context) {
             sdrPpm = p[K.sdrPpm] ?: d.sdrPpm,
             sdrBiasTee = p[K.sdrBiasTee] ?: d.sdrBiasTee,
             sdrVolume = (p[K.sdrVolume] ?: d.sdrVolume.toDouble()).toFloat(),
+            recordEachPass = p[K.recordEachPass] ?: d.recordEachPass,
+            recordVideo = p[K.recordVideo] ?: d.recordVideo,
+            rigAddress = p[K.rigAddress] ?: d.rigAddress,
+            rotorAddress = p[K.rotorAddress] ?: d.rotorAddress,
         )
     }
 }
