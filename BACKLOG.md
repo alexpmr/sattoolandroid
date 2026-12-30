@@ -20,7 +20,7 @@ compartilhando em whatsapp".
     automaticamente" do Windows: com o RTL-SDR ligado, começa quando o satélite sobe e para quando ele se põe.
   - Nome do arquivo: `aaaammdd-hhmmssUTC_NORAD_satélite.m4a`. Sem permissão nova.
 - [x] **Vídeo da passagem gerado pelo app** (Alex, 30/12/2026): MP4 H.264 Baseline 540×960, 10 quadros/s, cerca de
-  450 kbit/s (uns 4 MB por minuto; uma passagem de 15 min fica perto de 55 MB, abaixo do limite de vídeo do
+  400 kbit/s (uns 4 MB por minuto; uma passagem de 15 min fica perto de 55 MB, abaixo do limite de vídeo do
   WhatsApp, 64 a 100 MB), com o áudio AAC. Mostra satélite, NORAD, indicativo e hora UTC, elevação atual com
   subindo/descendo, tempo para o LOS/AOS, azimute, frequência com Doppler, modo, nível e o espectro com waterfall
   do canal. Não grava a tela do celular (nenhuma permissão nem declaração nova no Play): o quadro é desenhado pelo
