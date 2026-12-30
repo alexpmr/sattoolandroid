@@ -2,6 +2,66 @@
 
 Itens mais novos no topo. Cada versão enviada ao Google Play aumenta o `versionCode`.
 
+## v0.10.0 (versionCode 21), 30/12/2026
+
+Pedido do Alex em 30/12/2026: "gere para todas as plataformas o backlog e os recursos que implementamos só em uma,
+para tudo ficar igual" e, sobre o vídeo, "grave só o que precisa e não a tela inteira. Salvando localmente e
+compartilhando em whatsapp".
+
+- [x] **Gravador do áudio do RTL-SDR, com salvar e compartilhar** (pedido de 29/12/2026). Botões **Gravar áudio** e
+  **Gravar vídeo** no receptor e no waterfall da tela do satélite, com o tempo de gravação e **Parar**. Grava o que se
+  ouve (depois do squelch), antes do volume, então o nível não depende do volume do celular. Continua com a tela
+  apagada (o `SdrService` já mantinha a recepção). Tela **Gravações** com tocar, compartilhar (`ACTION_SEND` pelo
+  `FileProvider`), salvar em uma pasta (seletor de arquivos do sistema, sem permissão de armazenamento) e apagar.
+  - Formato: AAC-LC 48 kHz mono 48 kbit/s em `.m4a` (cerca de 0,4 MB por minuto), que o WhatsApp toca direto
+    (o limite de áudio do WhatsApp é bem maior que uma passagem). WAV não foi usado: 5,8 MB por minuto e o WhatsApp
+    não toca como áudio.
+  - Opção **Gravar cada passagem (AOS → LOS)** em Configurações > Gravações, como o "Gravar passagens
+    automaticamente" do Windows: com o RTL-SDR ligado, começa quando o satélite sobe e para quando ele se põe.
+  - Nome do arquivo: `aaaammdd-hhmmssUTC_NORAD_satélite.m4a`. Sem permissão nova.
+- [x] **Vídeo da passagem gerado pelo app** (Alex, 30/12/2026): MP4 H.264 Baseline 540×960, 10 quadros/s, cerca de
+  450 kbit/s (uns 4 MB por minuto; uma passagem de 15 min fica perto de 55 MB, abaixo do limite de vídeo do
+  WhatsApp, 64 a 100 MB), com o áudio AAC. Mostra satélite, NORAD, indicativo e hora UTC, elevação atual com
+  subindo/descendo, tempo para o LOS/AOS, azimute, frequência com Doppler, modo, nível e o espectro com waterfall
+  do canal. Não grava a tela do celular (nenhuma permissão nem declaração nova no Play): o quadro é desenhado pelo
+  próprio app (`MediaCodec` + `MediaMuxer`). Opção **Incluir vídeo** para a gravação automática.
+- [x] **Elevação atual e tempo restante bem claros** (pedido de 29/12/2026). Destaque no topo do rastreio e do
+  receptor RTL-SDR: **Elevação agora 34° ↑ subindo** e **Falta (LOS) 06:12**, com barra da passagem e a cor do tempo
+  (verde, âmbar nos 3 últimos minutos, vermelho no último). Antes do AOS conta o tempo para o AOS e **bipa a cada
+  segundo nos últimos 10 s** e uma vez no AOS, como o aviso de AOS do Windows. Na lista de passagens, a passagem em
+  andamento mostra a elevação atual e o LOS (não mais a elevação máxima); a notificação do receptor mostra
+  "EL 34° ↑ · LOS −06:12 · ● REC", renovada a cada 5 s.
+
+### Paridade com o SAT Tool de Windows (v1.10.4)
+
+- [x] **APRS / packet (AFSK 1200)** decodificado do áudio do RTL-SDR, como o `ax25.py` do Windows (mesmo método:
+  correlação mark/space e PLL, HDLC, FCS, texto TNC2). Painel no receptor, ligado sozinho quando o transmissor é
+  APRS/AFSK/digipeater e opcional em FM. Decodifica em outra thread, sem atrasar o áudio. Testes `AfskTest`.
+- [x] **Rádio e rotor pelo Hamlib na rede**: `rigctld` recebe RX e TX (split) com Doppler a cada segundo, só quando
+  muda mais de 10 Hz e nunca enquanto o rádio transmite; `rotctld` segue o satélite acima do horizonte. Endereços
+  em Configurações > Rádio e rotor; chaves no rastreio do satélite. Nunca aciona PTT. Testes `HamlibTest` com
+  servidor simulado; **sem teste com rádio e rotor reais**.
+- [x] **Satélites padrão do Windows**: IO-86, FO-29, SONATE-2, LUČA-1 e SO-131 (UNNE-1B / HADES-E2) entram nos
+  favoritos uma única vez nas instalações existentes (desmarcar depois é respeitado) e já vêm nas novas.
+- [x] **Estação pelo locator** (Maidenhead de 4 ou 6 caracteres), como no Windows: Configurações > Estação, com a
+  localização manual.
+- Sem permissão nova (`scripts/check_bundle.sh` inalterado).
+
+### Do Windows, mas fora do Android (motivo)
+
+- CAT direto por cabo (TS-2000, FT-817/847, ICOM CI-V, Kenwood pela USB OTG): precisaria de biblioteca serial e de
+  teste com cada rádio na mão. O `rigctld` já cobre esses rádios pela rede.
+- Painel Web na LAN, WiSpDDE, displays LCD com estilos de rádio, aparência/tema, medidor de CPU/RAM, uma cópia só e
+  atualização própria (OTA): são do PC; no Android a atualização é pelo Google Play (In-App Updates desde a 0.5.3) e o
+  sistema já abre uma cópia só.
+- Tela **Apoie o projeto** (Pix, Buy Me a Coffee, Sponsors): a política de pagamentos do Google Play só libera link de
+  doação para entidade isenta de impostos e já barrou apps por isso (caso AnkiDroid, 2026). Fica fora do app da loja
+  até o Alex decidir.
+- Telemetria pelo SoundModem/KISS e decodificadores do SatNOGS (Kaitai), e envio de quadros ao SatNOGS: dependem de
+  programas de PC; o APRS do próprio áudio entrou.
+- PREVER (previsão de todos os satélites com CSV) e fontes alternativas de TLE (AMSAT, R4UAB): a lista de passagens
+  já mostra todos os satélites em 48 h; ficam para depois se o Alex quiser.
+
 ## v0.9.3 (versionCode 20), 29/12/2026
 
 - [x] **App fechava no Android 9 ao receber a localização** (relato e logcat do PU4FOS em 29/12/2026, Android 9:

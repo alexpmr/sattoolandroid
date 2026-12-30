@@ -24,7 +24,11 @@ Satellite tracking for radio amateurs (English UI included; the app follows the 
 - **Filtro por modo** (Satélites e Passagens): FM, SSB/linear, CW, APRS/packet, digital e SSTV, a partir dos transmissores ativos do SatNOGS.
 - **Realidade aumentada**: no apontamento, a câmera mostra o satélite, a trilha da passagem, o horizonte e os pontos cardeais.
 
-Próximas etapas: controle de rádio/rotor, envio do indicativo para o mapa de usuários do site.
+- **Gravador** (v0.10.0): grava o áudio do RTL-SDR em .m4a ou um vídeo .mp4 com o waterfall e os dados da passagem (sem gravar a tela), para salvar e compartilhar no WhatsApp; opção de gravar cada passagem do AOS ao LOS.
+- **Elevação agora e tempo restante** em destaque no rastreio, no receptor, na lista e na notificação, com bipes nos 10 s antes do AOS.
+- **APRS / packet (AFSK 1200)** decodificado do áudio do RTL-SDR (ex.: digipeater da ISS).
+- **Rádio e rotor pela rede** com Hamlib: `rigctld` (Doppler no RX/TX, sem PTT) e `rotctld` (rotor segue o satélite).
+- **Estação pelo locator** Maidenhead e os satélites padrão do SAT Tool de Windows (IO-86, FO-29, SONATE-2, LUČA-1, SO-131).
 
 ## Motor orbital
 
