@@ -24,7 +24,7 @@ class MediaEncoder(
     private val draw: (Canvas) -> Unit = {},
     private val onFailed: (Throwable) -> Unit = {},
 ) {
-    data class VideoSpec(val width: Int = 540, val height: Int = 960, val fps: Int = 10, val bitRate: Int = 450_000)
+    data class VideoSpec(val width: Int = 540, val height: Int = 960, val fps: Int = 10, val bitRate: Int = 400_000)
 
     private val queue = ArrayBlockingQueue<ShortArray>(400) // 8 s of 20 ms blocks
     @Volatile private var stopping = false
@@ -84,6 +84,13 @@ class MediaEncoder(
                 setInteger(MediaFormat.KEY_LEVEL, MediaCodecInfo.CodecProfileLevel.AVCLevel31)
             }
             val v = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
+            // Constant bit rate keeps the file size predictable (WhatsApp video limit); in the default variable
+            // mode the software encoder of the emulator wrote three times the asked rate.
+            val cbr = runCatching {
+                v.codecInfo.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC).encoderCapabilities
+                    .isBitrateModeSupported(MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR)
+            }.getOrDefault(false)
+            if (cbr) vf.setInteger(MediaFormat.KEY_BITRATE_MODE, MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR)
             try {
                 v.configure(vf, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
             } catch (e: Exception) {
