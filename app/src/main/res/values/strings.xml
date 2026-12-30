@@ -264,7 +264,7 @@
     <string name="rec_settings">Recordings</string>
     <string name="rec_each_pass">Record each pass (AOS → LOS) while the RTL-SDR is on</string>
     <string name="rec_with_video">Include video (waterfall and pass data)</string>
-    <string name="rec_settings_help">Audio is saved as .m4a (about 0.4 MB a minute) and video as .mp4 (about 4 MB a minute), formats WhatsApp plays directly. Files stay in the app until you save, share or delete them.</string>
+    <string name="rec_settings_help">Audio is saved as .m4a (about 0.4 MB a minute) and video as .mp4 (about 3.4 MB a minute), formats WhatsApp plays directly. Files stay in the app until you save, share or delete them.</string>
     <string name="station_title">Radio and rotor (Hamlib)</string>
     <string name="station_not_set">To tune the radio with Doppler and point the rotor, set the rigctld and rotctld addresses in Settings.</string>
     <string name="station_rig">Doppler on the radio (rigctld)</string>

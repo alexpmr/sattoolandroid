@@ -261,7 +261,7 @@
     <string name="rec_settings">Gravações</string>
     <string name="rec_each_pass">Gravar cada passagem (AOS → LOS) com o RTL-SDR ligado</string>
     <string name="rec_with_video">Incluir vídeo (waterfall e dados da passagem)</string>
-    <string name="rec_settings_help">O áudio sai em .m4a (cerca de 0,4 MB por minuto) e o vídeo em .mp4 (cerca de 4 MB por minuto), formatos que o WhatsApp toca direto. Os arquivos ficam no app até você salvar, compartilhar ou apagar.</string>
+    <string name="rec_settings_help">O áudio sai em .m4a (cerca de 0,4 MB por minuto) e o vídeo em .mp4 (cerca de 3,4 MB por minuto), formatos que o WhatsApp toca direto. Os arquivos ficam no app até você salvar, compartilhar ou apagar.</string>
     <string name="station_title">Rádio e rotor (Hamlib)</string>
     <string name="station_not_set">Para sintonizar o rádio com Doppler e apontar o rotor, informe os endereços do rigctld e do rotctld em Configurações.</string>
     <string name="station_rig">Doppler no rádio (rigctld)</string>
