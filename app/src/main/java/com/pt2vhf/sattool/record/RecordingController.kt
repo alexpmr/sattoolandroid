@@ -94,7 +94,7 @@ class RecordingController(private val context: Context, private val sdr: SdrCont
                 frame?.draw(
                     canvas,
                     VideoInfo(session.tle.name, session.norad, callsign, session.modeLabel(), pos?.azimuthDeg, pos?.elevationDeg,
-                        st?.rising, countdown, labels),
+                        st?.rising?.takeIf { st.phase == com.pt2vhf.sattool.core.PassPhase.DURING }, countdown, labels),
                 )
             },
             onFailed = { scope.launch { failed() } },

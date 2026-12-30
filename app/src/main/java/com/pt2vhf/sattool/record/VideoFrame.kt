@@ -99,16 +99,16 @@ class VideoFrame(private val width: Int, private val height: Int) {
         mono.color = dim
         mono.textSize = w * 0.035f
         canvas.drawText(info.labels.elevation.uppercase(), pad * 1.6f, y + w * 0.06f, mono)
-        mono.textSize = w * 0.16f
+        mono.textSize = w * 0.13f
         mono.color = if (el != null && el > 0) signal else dim
-        canvas.drawText(if (el == null) "—" else "%.0f°".format(Locale.ROOT, el), pad * 1.6f, y + w * 0.22f, mono)
+        canvas.drawText(if (el == null) "—" else "%.0f°".format(Locale.ROOT, el), pad * 1.6f, y + w * 0.20f, mono)
         info.rising?.let {
             mono.textSize = w * 0.035f
             mono.color = dim
             canvas.drawText(if (it) "↑ " + info.labels.rising else "↓ " + info.labels.falling, pad * 1.6f, y + w * 0.275f, mono)
         }
         info.countdown?.let {
-            mono.textSize = w * 0.09f
+            mono.textSize = w * 0.075f
             mono.color = amber
             val tw = mono.measureText(it)
             canvas.drawText(it, w - pad * 1.6f - tw, y + w * 0.17f, mono)
