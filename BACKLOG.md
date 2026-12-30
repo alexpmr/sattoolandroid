@@ -2,6 +2,17 @@
 
 Itens mais novos no topo. Cada versão enviada ao Google Play aumenta o `versionCode`.
 
+## v0.10.1 (versionCode 22), 30/12/2026
+
+- [x] **App fechava ao começar a gravar vídeo** (teste do Alex no celular em 30/12/2026: "Ao começar a gravação de
+  vídeo, o app fecha todo"). No emulador funcionava. O quadro era desenhado com `Surface.lockHardwareCanvas()` direto
+  na superfície do codificador de vídeo, caminho que falha no driver gráfico de aparelhos reais (falha nativa, que o
+  app não consegue tratar). Agora o quadro é desenhado num Bitmap e enviado ao codificador por OpenGL ES (EGL com
+  `EGL_RECORDABLE_ANDROID`), o método que o Android recomenda e que todo aparelho aceita (`EglFrameWriter`).
+  - Largura do vídeo 544 (múltiplo de 16, exigido por vários codificadores) em vez de 540; se o codificador recusar
+    perfil, nível ou taxa constante, ele é reiniciado antes de tentar sem eles (antes a segunda tentativa falhava).
+  - Uma falha no vídeo não derruba mais a recepção: o receptor ignora erro do quadro do vídeo e do gravador.
+
 ## v0.10.0 (versionCode 21), 30/12/2026
 
 Pedido do Alex em 30/12/2026: "gere para todas as plataformas o backlog e os recursos que implementamos só em uma,
@@ -19,7 +30,7 @@ compartilhando em whatsapp".
   - Opção **Gravar cada passagem (AOS → LOS)** em Configurações > Gravações, como o "Gravar passagens
     automaticamente" do Windows: com o RTL-SDR ligado, começa quando o satélite sobe e para quando ele se põe.
   - Nome do arquivo: `aaaammdd-hhmmssUTC_NORAD_satélite.m4a`. Sem permissão nova.
-- [x] **Vídeo da passagem gerado pelo app** (Alex, 30/12/2026): MP4 H.264 Baseline 540×960, 10 quadros/s, cerca de
+- [x] **Vídeo da passagem gerado pelo app** (Alex, 30/12/2026): MP4 H.264 Baseline 544×960, 10 quadros/s, cerca de
   400 kbit/s (uns 3,4 MB por minuto; uma passagem de 15 min fica perto de 50 MB, abaixo do limite de vídeo do
   WhatsApp, 64 a 100 MB), com o áudio AAC. Mostra satélite, NORAD, indicativo e hora UTC, elevação atual com
   subindo/descendo, tempo para o LOS/AOS, azimute, frequência com Doppler, modo, nível e o espectro com waterfall
