@@ -1,6 +1,7 @@
 package com.pt2vhf.sattool.data
 
 import android.content.Context
+import com.pt2vhf.sattool.core.Omm
 import com.pt2vhf.sattool.core.Tle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -8,6 +9,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
@@ -87,14 +92,29 @@ class SatRepository(private val context: Context, private val settings: Settings
         try {
             val sb = StringBuilder()
             var lastError: String? = null
+            val seen = HashSet<Int>()
+            val groups = StringBuilder()
             for (group in TLE_GROUPS) {
                 try {
-                    val text = httpGet("https://celestrak.org/NORAD/elements/gp.php?GROUP=$group&FORMAT=tle")
-                    sb.append(GROUP_MARKER).append(group).append('\n').append(text).append('\n')
+                    // CSV (OMM), not FORMAT=tle: CelesTrak leaves six-digit NORAD ids (SO-131 = 101101) out of the TLE format.
+                    val sats = Omm.parseCsv(httpGet("$CELESTRAK?GROUP=$group&FORMAT=csv"))
+                    groups.append(GROUP_MARKER).append(group).append('\n').append(toTleText(sats))
+                    sats.forEach { seen += it.catalogNumber }
                 } catch (e: Exception) {
                     lastError = e.message ?: e.javaClass.simpleName
                 }
             }
+            // Favorites outside the groups (SO-131 is not in "amateur"): by NORAD id, before the first group marker so they
+            // get no category. CelesTrak first, then the SatNOGS DB copy of the Space-Track TLE.
+            if (seen.isNotEmpty()) {
+                val missing = (settings.current().favorites - seen).filter { it > 0 }.sorted().take(MAX_EXTRA)
+                for (norad in missing) {
+                    val t = runCatching { Omm.parseCsv(httpGet("$CELESTRAK?CATNR=$norad&FORMAT=csv")).firstOrNull() }.getOrNull()
+                        ?: runCatching { satnogsTle(norad) }.getOrNull()
+                    if (t != null && t.catalogNumber == norad) sb.append(toTleText(listOf(t)))
+                }
+            }
+            sb.append(groups)
             val parsed = parseTles(sb.toString())
             if (parsed.isNotEmpty()) {
                 tleFile.writeText(sb.toString())
@@ -143,6 +163,19 @@ class SatRepository(private val context: Context, private val settings: Settings
     private fun parseTles(text: String): List<Tle> =
         Tle.parseMany(text).distinctBy { it.catalogNumber }.sortedBy { it.name }
 
+    private fun toTleText(sats: List<Tle>): String =
+        sats.joinToString("") { "${it.name}\n${it.line1}\n${it.line2}\n" }
+
+    /** Latest TLE of one NORAD id in the SatNOGS DB (copied from Space-Track, Alpha-5 ids included). */
+    private fun satnogsTle(norad: Int): Tle? {
+        val rows = json.parseToJsonElement(httpGet("https://db.satnogs.org/api/tle/?format=json&norad_cat_id=$norad")).jsonArray
+        return rows.firstNotNullOfOrNull { row ->
+            val o = row.jsonObject
+            fun f(k: String) = o[k]?.jsonPrimitive?.contentOrNull.orEmpty()
+            Tle.parseMany(f("tle0") + "\n" + f("tle1") + "\n" + f("tle2")).firstOrNull()
+        }
+    }
+
     private fun parseTransmitters(text: String): Map<Int, List<Transmitter>> =
         json.decodeFromString<List<Transmitter>>(text)
             .filter { it.noradCatId != null && it.alive && it.status != "invalid" }
@@ -166,6 +199,9 @@ class SatRepository(private val context: Context, private val settings: Settings
         /** CelesTrak groups downloaded, in the order shown as categories. */
         val TLE_GROUPS = listOf("amateur", "stations", "visual", "weather", "cubesat", "science")
         private const val GROUP_MARKER = "# GROUP "
+        private const val CELESTRAK = "https://celestrak.org/NORAD/elements/gp.php"
+        /** Cap on per-NORAD requests for favorites outside the groups, to stay polite with CelesTrak. */
+        private const val MAX_EXTRA = 20
         const val MANUAL_GROUP = "manual"
     }
 }

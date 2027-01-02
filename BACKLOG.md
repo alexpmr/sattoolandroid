@@ -2,6 +2,22 @@
 
 Itens mais novos no topo. Cada versão enviada ao Google Play aumenta o `versionCode`.
 
+## Próxima versão (ainda sem número)
+
+- [x] **SO-131 não aparecia** (relato do PU4FOS em 29/12/2026: "sat so-131 não aparece, mas é devido ao tle"). Duas
+  causas: (1) a CelesTrak não coloca no formato TLE (`FORMAT=tle`) os satélites com NORAD de 6 dígitos, como o SO-131
+  (101101), porque a linha do TLE só tem 5 colunas para o número; (2) o SO-131 nem está no grupo `amateur` da
+  CelesTrak, só em `active`. Correção, só com fontes oficiais (pedido do Alex em 01/01/2027):
+  - os grupos passam a ser baixados em CSV (OMM), que traz os NORAD de 6 dígitos, e viram TLE no app com o código
+    Alpha-5 do Space-Track (101101 → `A1101`, a letra vale 10 a 33 sem I e O) (`core/Omm.kt`). Conferido contra o
+    `FORMAT=tle` da própria CelesTrak: 94 de 94 satélites iguais caractere por caractere;
+  - favoritos que não estão em nenhum grupo (caso do SO-131, favorito padrão) são buscados pelo NORAD na CelesTrak e,
+    se faltar, no SatNOGS DB (cópia do TLE do Space-Track). Até 20 por atualização.
+  - O SAT Tool Windows não tem o problema: já baixa em JSON e busca o SO-131 pelo NORAD desde a v1.9.9.
+- Sugestões do PU4FOS ainda sem decisão do Alex: espelho diário da lista do PU4ELT (qsl.net, 521 satélites, fonte não
+  oficial) e campo para TLE personalizada (o Android já tem "Adicionar satélite manualmente"; o Windows já aceita
+  fontes de TLE próprias).
+
 ## v0.10.1 (versionCode 22), 30/12/2026
 
 - [x] **App fechava ao começar a gravar vídeo** (teste do Alex no celular em 30/12/2026: "Ao começar a gravação de
