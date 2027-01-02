@@ -2,7 +2,7 @@
 
 Itens mais novos no topo. Cada versão enviada ao Google Play aumenta o `versionCode`.
 
-## Próxima versão (ainda sem número)
+## v0.10.2 (versionCode 23), 02/01/2027
 
 - [x] **SO-131 não aparecia** (relato do PU4FOS em 29/12/2026: "sat so-131 não aparece, mas é devido ao tle"). Duas
   causas: (1) a CelesTrak não coloca no formato TLE (`FORMAT=tle`) os satélites com NORAD de 6 dígitos, como o SO-131

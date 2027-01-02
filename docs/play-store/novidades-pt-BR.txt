@@ -1,1 +1,1 @@
-Correção: o app fechava ao começar a gravar vídeo em alguns celulares. Agora o vídeo da passagem (waterfall, dados e áudio do RTL-SDR) é gerado de um jeito que todo aparelho aceita.
+Correção: o SO-131 e outros satélites com número NORAD de 6 dígitos voltam a aparecer. Os dados orbitais da CelesTrak agora chegam num formato que inclui esses satélites, e favoritos fora das categorias são buscados pelo número NORAD.
